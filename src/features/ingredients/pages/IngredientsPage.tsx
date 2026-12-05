@@ -2,6 +2,8 @@ import { Plus, Search, Tag } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import type { Ingredient } from "@/api/types";
+import { Chip } from "@/components/Chip";
+import { Pagination } from "@/components/Pagination";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Input } from "@/components/ui/input";
@@ -16,28 +18,11 @@ import {
   availableIngredients, categoryChips, filterIngredients, paginate, sortIngredients, type SortKey,
 } from "../catalog";
 import { IngredientCards, IngredientTable } from "../components/IngredientList";
-import { Pagination } from "../../../components/Pagination";
 import { useIngredients, useRestoreIngredient } from "../queries";
 import { CategoriesDialog } from "@/features/categories/CategoriesDialog";
 
 const PAGE_SIZE = 6;
 const t = messages.ingredients;
-
-function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: string }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      className={cn(
-        "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        selected ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 function ListSkeleton() {
   return (

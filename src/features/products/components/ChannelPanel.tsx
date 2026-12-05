@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { messages } from "@/i18n/messages";
 import { formatMoney, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { BAR, StatusChip } from "./StatusChip";
+import { BAR } from "./status-bar";
+import { StatusChip } from "./StatusChip";
 
 const t = messages.productForm.channel;
 

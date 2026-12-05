@@ -36,8 +36,8 @@ function PaymentHistoryItem({ payment, onVoid }: { payment: OrderPayment; onVoid
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm font-semibold">{payment.type === "REFUND" ? "Devolução" : t.paymentMethod[payment.method]}</p>
-          {payment.voidedAt && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">Anulado</span>}
+          <p className="text-sm font-semibold">{payment.type === "REFUND" ? t.detail.refund : t.paymentMethod[payment.method]}</p>
+          {payment.voidedAt && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{t.detail.voided}</span>}
         </div>
         <p className="text-xs text-muted-foreground">{formatDate(payment.paidOn)}{payment.notes ? ` · ${payment.notes}` : ""}</p>
       </div>
@@ -124,7 +124,7 @@ export function OrderDetailPage() {
               </div>
               <span className="flex items-center gap-1 rounded-full bg-[#f5f3f0] px-2.5 py-1 text-xs font-semibold">
                 {value.customer.type === "WHOLESALE" ? <Store aria-hidden className="size-3.5" /> : <UserRound aria-hidden className="size-3.5" />}
-                {value.customer.type === "WHOLESALE" ? "Lojista" : "Varejo"}
+                {t.detail.customerType[value.customer.type]}
               </span>
             </div>
             <div className="grid gap-2 border-t pt-4 text-sm sm:grid-cols-2">
@@ -157,7 +157,7 @@ export function OrderDetailPage() {
                 <p className="flex items-start gap-2 text-muted-foreground sm:col-span-2"><MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />{value.deliveryAddress || t.detail.noAddress}</p>
               )}
               <p className="flex items-center gap-2 text-muted-foreground"><CalendarDays aria-hidden className="size-4 shrink-0" />{value.deliveryDate ? formatDate(value.deliveryDate) : "—"}</p>
-              {value.priceChannel && <p className="flex items-center gap-2 text-muted-foreground"><ReceiptText aria-hidden className="size-4 shrink-0" />{t.detail.priceChannel}: {value.priceChannel === "WHOLESALE" ? "Lojista" : "Varejo"}</p>}
+              {value.priceChannel && <p className="flex items-center gap-2 text-muted-foreground"><ReceiptText aria-hidden className="size-4 shrink-0" />{t.detail.priceChannel}: {t.detail.customerType[value.priceChannel]}</p>}
             </div>
             {value.notes && <div className="rounded-lg bg-[#fbf8f6] p-3"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.detail.notes}</p><p className="mt-1 whitespace-pre-wrap text-sm">{value.notes}</p></div>}
           </Card>
@@ -228,7 +228,7 @@ export function OrderDetailPage() {
           </Card>
 
           <Card className="flex flex-col gap-2 rounded-2xl border-0 p-5 shadow-sm sm:p-6">
-            <h2 className="font-display text-lg font-bold">Histórico</h2>
+            <h2 className="font-display text-lg font-bold">{t.detail.timeline}</h2>
             <Timeline icon={Clock3} label={t.detail.created} value={createdAt} />
             {confirmedAt && <Timeline icon={CheckCircle2} label={t.detail.confirmed} value={confirmedAt} />}
             {deliveredAt && <Timeline icon={Truck} label={t.detail.delivered} value={deliveredAt} />}

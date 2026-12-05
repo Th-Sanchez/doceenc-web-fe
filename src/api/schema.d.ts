@@ -484,6 +484,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the authenticated user's password and rotate the session ID */
+        post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -916,7 +933,7 @@ export interface components {
             /** @enum {string} */
             refundMethod?: "PIX" | "CASH" | "CARD";
         };
-        OrderSimulationResquest: {
+        OrderSimulationRequest: {
             /** Format: uuid */
             customerId: string;
             items: components["schemas"]["OrderItemRequest"][];
@@ -948,6 +965,10 @@ export interface components {
             name: string;
             /** @enum {string} */
             type: "INGREDIENT" | "RECIPE";
+        };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
         };
         LoginRequest: {
             /** Format: email */
@@ -1103,7 +1124,8 @@ export interface components {
         ProblemDetail: {
             type?: string;
             title?: string;
-            status: string;
+            /** Format: int32 */
+            status: number;
             detail?: string;
             instance?: string;
             /** @description Stable error code; the UI text is chosen from it. */
@@ -1838,7 +1860,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OrderSimulationResquest"];
+                "application/json": components["schemas"]["OrderSimulationRequest"];
             };
         };
         responses: {
@@ -2026,8 +2048,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Created */
-            201: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2124,6 +2146,28 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["CategoryResponse"];
                 };
+            };
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

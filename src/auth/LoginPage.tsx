@@ -10,7 +10,6 @@ import bakeryIcon from "@/assets/login-bakery.svg";
 import costIcon from "@/assets/login-cost.svg";
 import emailIcon from "@/assets/login-email.svg";
 import eyeIcon from "@/assets/login-eye.svg";
-// import googleIcon from "@/assets/login-google.svg";
 import heartIcon from "@/assets/login-heart.svg";
 import heroImage from "@/assets/login-hero.png";
 import lockIcon from "@/assets/login-lock.svg";
@@ -271,32 +270,11 @@ export function LoginPage() {
                 {login.isPending ? messages.login.submitting : messages.login.submit}
                 <img src={arrowIcon} alt="" />
               </Button>
-
-              {/* <div className="relative flex w-full items-center justify-center pt-1">
-                <div className="h-px w-full bg-[#e4e2df]" />
-                <span className="absolute bg-white px-3 text-[11px] font-bold leading-[14px] tracking-[0.55px] text-[#877275]">
-                  {messages.login.or}
-                </span>
-              </div> */}
-
-              {/* <button
-                type="button"
-                disabled
-                title={messages.login.googleUnavailable}
-                className="flex h-[52px] w-full items-center justify-center gap-3 rounded-xl bg-[#fbf9f6] pt-1 text-sm font-semibold text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-100"
-              >
-                <img src={googleIcon} alt="" />
-                {messages.login.google}
-              </button> */}
             </form>
           </div>
 
           <div className="flex w-full flex-col items-start pt-8">
             <div className="flex w-full flex-col items-center gap-4 pt-4 text-center">
-              {/* <p className="text-sm leading-5 text-[#554245]">
-                {messages.login.noAccount}{" "}
-                <span className="font-semibold text-[#802740]">{messages.login.createAccount}</span>
-              </p> */}
               <div className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#f5f3f0] p-3 text-center text-xs leading-4 text-[#554245]">
                 <img src={heartIcon} alt="" />
                 {messages.login.footerNote}

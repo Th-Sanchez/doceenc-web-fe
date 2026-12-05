@@ -63,4 +63,17 @@ describe("api client", () => {
 
     expect(handler).not.toHaveBeenCalled();
   });
+
+  it("only treats a 401 from password change as expired session when not INVALID_CREDENTIALS", async () => {
+    const handler = vi.fn();
+    setUnauthorizedHandler(handler);
+    server.use(http.post(`${API}/api/v1/auth/password`, () => problem(401, "INVALID_CREDENTIALS")));
+
+    await api.POST("/api/v1/auth/password", { body: { currentPassword: "wrong", newPassword: "new-password-123" } });
+    expect(handler).not.toHaveBeenCalled();
+
+    server.use(http.post(`${API}/api/v1/auth/password`, () => problem(401, "UNAUTHENTICATED")));
+    await api.POST("/api/v1/auth/password", { body: { currentPassword: "wrong", newPassword: "new-password-123" } });
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
 });

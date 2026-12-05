@@ -278,7 +278,7 @@ export function CustomerFormPage() {
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <div className="max-w-[230px]">
           <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-primary">
-            <Heart aria-hidden className="size-3.5" /> Cadastro afetuoso
+            <Heart aria-hidden className="size-3.5" /> {t.mobileTag}
           </p>
           <p className="mt-1 text-sm leading-5 text-[#554245]">{t.mobileIntro}</p>
         </div>

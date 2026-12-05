@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, LockKeyhole, Plus, Save } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Link } from "react-router";
 import { ApiError } from "@/api/problem";
 import type { Recipe } from "@/api/types";
@@ -111,7 +111,6 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
     register,
     handleSubmit,
     control,
-    watch,
     setError,
     clearErrors,
     formState: { errors, isDirty },
@@ -122,11 +121,11 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
   useUnsavedChanges(isDirty && !pending);
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
 
-  const unit = watch("yieldUnit");
-  const prepTimeUnit = watch("prepTimeUnit") ?? "MINUTES";
-  const name = watch("name") ?? "";
-  const yieldText = watch("yieldQuantity");
-  const items = watch("items");
+  const unit = useWatch({ control, name: "yieldUnit" });
+  const prepTimeUnit = useWatch({ control, name: "prepTimeUnit" }) ?? "MINUTES";
+  const name = useWatch({ control, name: "name" }) ?? "";
+  const yieldText = useWatch({ control, name: "yieldQuantity" });
+  const items = useWatch({ control, name: "items" });
 
   // What the rows show about each ingredient: the catalog (fresh) over what the recipe carried.
   const known = useMemo(() => {

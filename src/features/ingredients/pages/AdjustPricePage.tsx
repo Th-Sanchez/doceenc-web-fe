@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import type { Ingredient } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -69,7 +69,7 @@ function AdjustPriceForm({ ingredient }: { ingredient: Ingredient }) {
   const register_ = useRegisterPurchase();
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { register, handleSubmit, setValue, watch, setError, formState: { errors } } = useForm<
+  const { register, handleSubmit, control, setValue, setError, formState: { errors } } = useForm<
     PriceFormInput,
     unknown,
     PriceFormValues
@@ -81,8 +81,8 @@ function AdjustPriceForm({ ingredient }: { ingredient: Ingredient }) {
       purchasedOn: toIsoDate(new Date()),
     },
   });
-  const quantityText = watch("packageQuantity");
-  const priceText = watch("packagePrice");
+  const quantityText = useWatch({ control, name: "packageQuantity" });
+  const priceText = useWatch({ control, name: "packagePrice" });
   const parsedPrice = parseDecimal(priceText ?? "");
   const parsedQuantity = parseDecimal(quantityText ?? "");
   const previewUnitPrice =

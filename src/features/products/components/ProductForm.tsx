@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Plus, Save } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Link } from "react-router";
 import { ApiError } from "@/api/problem";
 import type { Product } from "@/api/types";
@@ -104,7 +104,6 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
     register,
     handleSubmit,
     control,
-    watch,
     setValue,
     setError,
     clearErrors,
@@ -116,13 +115,13 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
   useUnsavedChanges(isDirty && !pending);
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
 
-  const name = watch("name") ?? "";
-  const recipeId = watch("recipeId");
-  const recipeQuantity = watch("recipeQuantity");
-  const recipeQuantityMode = watch("recipeQuantityMode");
-  const retailPrice = watch("retailPrice");
-  const wholesalePrice = watch("wholesalePrice");
-  const items = watch("items");
+  const name = useWatch({ control, name: "name" }) ?? "";
+  const recipeId = useWatch({ control, name: "recipeId" });
+  const recipeQuantity = useWatch({ control, name: "recipeQuantity" });
+  const recipeQuantityMode = useWatch({ control, name: "recipeQuantityMode" });
+  const retailPrice = useWatch({ control, name: "retailPrice" });
+  const wholesalePrice = useWatch({ control, name: "wholesalePrice" });
+  const items = useWatch({ control, name: "items" });
 
   // Active recipes, plus the one the product already uses even if it was archived since.
   const recipeOptions = useMemo(() => {

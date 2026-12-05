@@ -224,7 +224,7 @@ export function OrdersPage() {
           <Select aria-label={t.filters.customer} value={customerId} onChange={(event) => setFilter("customerId", event.currentTarget.value)} className="rounded-lg bg-card text-sm">
             <option value="">{t.filters.allCustomers}</option>
             {customers.data?.map((customer) => (
-              <option key={customer.id} value={customer.id}>{customer.name}{customer.active ? "" : " · Arquivado"}</option>
+              <option key={customer.id} value={customer.id}>{customer.name}{customer.active ? "" : t.detail.archivedSuffix}</option>
             ))}
           </Select>
           <Select aria-label={t.filters.payment} value={paymentStatus} onChange={(event) => setFilter("paymentStatus", event.currentTarget.value as OrderPaymentFilter | "")} className="rounded-lg bg-card text-sm">
@@ -291,7 +291,7 @@ export function OrdersPage() {
                         #{order.orderNumber}
                       </Link>
                     </td>
-                    <td className="px-4 py-4">{order.customer.name}<span className="block text-xs text-muted-foreground">{order.customer.storeName ?? (order.customer.type === "WHOLESALE" ? "Lojista" : "Varejo")}</span></td>
+                    <td className="px-4 py-4">{order.customer.name}<span className="block text-xs text-muted-foreground">{order.customer.storeName ?? t.detail.customerType[order.customer.type]}</span></td>
                     <td className="px-4 py-4">{t.fulfillment[order.fulfillmentType]}</td>
                     <td className="px-4 py-4">{orderDate(order.deliveryDate)}</td>
                     <td className="px-4 py-4">{order.totalAmount === null ? "—" : formatMoney(order.totalAmount)}</td>

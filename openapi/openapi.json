@@ -2,12 +2,12 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Doce Encanto Core API",
-    "description": "Session-base API. Authenticate with POST /api/v1/auth/login. Every request that changes state must send the X-Requested-With header. Errors are RFC 9457 problem details with a stable \"code\" property,",
+    "description": "Session-based API. Authenticate with POST /api/v1/auth/login. Every request that changes state must send the X-Requested-With header. Errors are RFC 9457 problem details with a stable \"code\" property.",
     "version": "v1"
   },
   "servers": [
     {
-      "url": "http://localhost:18080",
+      "url": "http://localhost",
       "description": "Generated server url"
     }
   ],
@@ -1067,7 +1067,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OrderSimulationResquest"
+                "$ref": "#/components/schemas/OrderSimulationRequest"
               }
             }
           },
@@ -1338,8 +1338,8 @@
           "required": true
         },
         "responses": {
-          "201": {
-            "description": "Created",
+          "200": {
+            "description": "OK",
             "content": {
               "*/*": {
                 "schema": {
@@ -1474,6 +1474,30 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password": {
+      "post": {
+        "tags": [
+          "auth-controller"
+        ],
+        "summary": "Change the authenticated user's password and rotate the session ID",
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -2986,7 +3010,7 @@
           }
         }
       },
-      "OrderSimulationResquest": {
+      "OrderSimulationRequest": {
         "type": "object",
         "properties": {
           "customerId": {
@@ -3118,6 +3142,25 @@
         "required": [
           "name",
           "type"
+        ]
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 0
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 12
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
         ]
       },
       "LoginRequest": {
@@ -3645,7 +3688,8 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "integer",
+            "format": "int32"
           },
           "detail": {
             "type": "string"

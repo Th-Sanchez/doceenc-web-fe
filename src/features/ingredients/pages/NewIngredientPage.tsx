@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, LockKeyhole, Save } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import { ApiError } from "@/api/problem";
 import type { Ingredient } from "@/api/types";
@@ -64,9 +64,9 @@ export function NewIngredientPage() {
       purchasedOn: toIsoDate(new Date()),
     },
   });
-  const { register, handleSubmit, setValue, watch, setError, formState: { errors } } = form;
-  const unit = watch("baseUnit");
-  const quantityText = watch("packageQuantity");
+  const { register, handleSubmit, control, setValue, setError, formState: { errors } } = form;
+  const unit = useWatch({ control, name: "baseUnit" });
+  const quantityText = useWatch({ control, name: "packageQuantity" });
 
   const onSubmit = handleSubmit((values) => {
     setFormError(null);

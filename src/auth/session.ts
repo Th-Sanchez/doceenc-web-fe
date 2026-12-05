@@ -2,6 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { toApiError } from "@/api/problem";
 import type { components } from "@/api/schema";
+import type { ChangePasswordInput } from "@/api/types";
+import { messages } from "@/i18n/messages";
+import { toast } from "@/lib/toast";
 
 export type SessionUser = components["schemas"]["MeResponse"];
 
@@ -43,6 +46,18 @@ export function useLogout() {
       queryClient.setQueryData(sessionKey, null);
       // Do not keep data of the previous user in memory.
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== sessionKey[0] });
+    },
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: async (body: ChangePasswordInput) => {
+      const { error, response } = await api.POST("/api/v1/auth/password", { body });
+      if (!response.ok) throw toApiError(response.status, error);
+    },
+    onSuccess: () => {
+      toast.success(messages.toast.passwordChanged);
     },
   });
 }

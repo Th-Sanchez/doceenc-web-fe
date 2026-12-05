@@ -1,8 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Save } from "lucide-react";
+import { KeyRound, Save } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { ApiError } from "@/api/problem";
 import type { Settings } from "@/api/types";
+import { useChangePassword } from "@/auth/session";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { fieldProps } from "@/components/ui/field-props";
@@ -150,6 +153,115 @@ function SettingsForm({ settings }: { settings: Settings }) {
   );
 }
 
+const passwordSchema = z
+  .object({
+    currentPassword: z.string().min(1, messages.validation.passwordRequired),
+    newPassword: z
+      .string()
+      .min(12, t.password.minLength)
+      .refine((value) => new TextEncoder().encode(value).length <= 72, t.password.maxBytes),
+    confirmPassword: z.string().min(1, messages.validation.required),
+  })
+  .refine((values) => values.newPassword === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: t.password.mismatch,
+  });
+
+type PasswordFormInput = z.input<typeof passwordSchema>;
+type PasswordFormValues = z.output<typeof passwordSchema>;
+
+const PASSWORD_SERVER_ERRORS = {
+  fields: {
+    currentPassword: "currentPassword",
+    newPassword: "newPassword",
+  },
+} satisfies ServerErrorMapping<PasswordFormInput>;
+
+function ChangePasswordCard() {
+  const changePassword = useChangePassword();
+  const [formError, setFormError] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<PasswordFormInput, unknown, PasswordFormValues>({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
+  });
+
+  const submit = handleSubmit(({ currentPassword, newPassword }) => {
+    setFormError(null);
+    changePassword.mutate(
+      { currentPassword, newPassword },
+      {
+        onSuccess: () => reset(),
+        onError: (error) => {
+          if (error instanceof ApiError && error.code === "INVALID_CREDENTIALS") {
+            setError("currentPassword", { type: "server", message: t.password.wrongCurrent });
+            return;
+          }
+          setFormError(applyServerError(error, setError, PASSWORD_SERVER_ERRORS));
+        },
+      },
+    );
+  });
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-2xl border border-[#eee8e5] bg-card p-4 shadow-sm sm:gap-5 sm:p-5">
+      <div>
+        <h2 className="text-base font-semibold">{t.password.title}</h2>
+        <p className="text-xs text-muted-foreground">{t.password.description}</p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+        <Field id="currentPassword" label={t.password.current} required error={errors.currentPassword?.message}>
+          <Input
+            type="password"
+            autoComplete="current-password"
+            className="h-10 rounded-xl border-0 bg-[#f5f3f0] text-sm sm:h-[50px]"
+            {...fieldProps("currentPassword", errors.currentPassword?.message)}
+            {...register("currentPassword")}
+          />
+        </Field>
+        <div className="hidden sm:block" />
+        <Field id="newPassword" label={t.password.next} hint={t.password.hint} required error={errors.newPassword?.message}>
+          <Input
+            type="password"
+            autoComplete="new-password"
+            className="h-10 rounded-xl border-0 bg-[#f5f3f0] text-sm sm:h-[50px]"
+            {...fieldProps("newPassword", errors.newPassword?.message)}
+            {...register("newPassword")}
+          />
+        </Field>
+        <Field id="confirmPassword" label={t.password.confirm} required error={errors.confirmPassword?.message}>
+          <Input
+            type="password"
+            autoComplete="new-password"
+            className="h-10 rounded-xl border-0 bg-[#f5f3f0] text-sm sm:h-[50px]"
+            {...fieldProps("confirmPassword", errors.confirmPassword?.message)}
+            {...register("confirmPassword")}
+          />
+        </Field>
+      </div>
+
+      {formError && (
+        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          {formError}
+        </p>
+      )}
+
+      <div className="flex sm:justify-end">
+        <Button type="submit" variant="outline" disabled={changePassword.isPending} className="h-11 w-full sm:w-auto">
+          <KeyRound aria-hidden className="size-4" />
+          {changePassword.isPending ? t.password.submitting : t.password.submit}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 export function SettingsPage() {
   const query = useSettings();
 
@@ -172,6 +284,7 @@ export function SettingsPage() {
       )}
 
       {query.data && <SettingsForm settings={query.data} />}
+      <ChangePasswordCard />
     </div>
   );
 }

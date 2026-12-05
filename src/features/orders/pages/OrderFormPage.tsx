@@ -175,7 +175,7 @@ function OrderFormContent({ id }: { id?: string }) {
                 >
                   <option value="">{t.form.chooseCustomer}</option>
                   {order.data && customers.data && !activeCustomers.some((customer) => customer.id === order.data?.customer.id) && (
-                    <option value={order.data.customer.id}>{order.data.customer.name} · Arquivado</option>
+                    <option value={order.data.customer.id}>{order.data.customer.name}{t.detail.archivedSuffix}</option>
                   )}
                   {activeCustomers.map((customer) => (
                     <option key={customer.id} value={customer.id}>{customer.name}{customer.storeName ? ` · ${customer.storeName}` : ""}</option>
@@ -260,7 +260,7 @@ function OrderFormContent({ id }: { id?: string }) {
                     <div key={item.productId} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                       <OrderProductImage name={product?.name ?? simulatedItem?.productName ?? ""} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">{product?.name ?? simulatedItem?.productName ?? "Produto"}</p>
+                        <p className="truncate text-sm font-semibold">{product?.name ?? simulatedItem?.productName ?? t.form.product}</p>
                         <p className="text-xs text-muted-foreground">
                           {simulatedItem?.issue ? t.form.priceIssue : simulatedItem?.unitPrice === null || simulatedItem?.unitPrice === undefined ? "—" : formatMoney(simulatedItem.unitPrice)}
                         </p>
@@ -306,7 +306,7 @@ function OrderFormContent({ id }: { id?: string }) {
               <p className="font-display text-3xl font-bold text-primary">{simulated ? formatMoney(simulated.totalAmount) : "—"}</p>
               {simulated && (
                 <p className="rounded-lg bg-[#fbf8f6] px-3 py-2 text-sm text-muted-foreground">
-                  {t.form.priceChannel}: <span className="font-semibold text-foreground">{simulated.priceChannel === "WHOLESALE" ? "Lojista" : "Varejo"}</span>
+                  {t.form.priceChannel}: <span className="font-semibold text-foreground">{t.detail.customerType[simulated.priceChannel]}</span>
                 </p>
               )}
               {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}

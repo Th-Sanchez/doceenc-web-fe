@@ -26,8 +26,17 @@ const middleware: Middleware = {
     }
     return request;
   },
-  onResponse({ response, schemaPath }) {
+  async onResponse({ response, schemaPath }) {
     if (response.status === 401 && !AUTH_PROBE_PATHS.has(schemaPath)) {
+      if (schemaPath === "/api/v1/auth/password") {
+        const body = await response
+          .clone()
+          .json()
+          .catch(() => undefined);
+        if (body && typeof body === "object" && "code" in body && body.code === "INVALID_CREDENTIALS") {
+          return response;
+        }
+      }
       unauthorizedHandler?.();
     }
     return response;

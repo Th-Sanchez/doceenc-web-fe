@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http } from "msw";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { messages } from "@/i18n/messages";
 import { API, mockSession, problem, USER_EMAIL } from "@/test/api";
@@ -118,5 +118,48 @@ describe("settings page", () => {
     mockSettings();
     await user.click(screen.getByRole("button", { name: t.retry }));
     await waitFor(() => expect(retailInput()).toHaveValue("50"));
+  });
+
+  it("changes the user password and resets the form on success", async () => {
+    mockSession(USER_EMAIL);
+    mockSettings();
+    const calls: unknown[] = [];
+    server.use(
+      http.post(`${API}/api/v1/auth/password`, async ({ request }) => {
+        calls.push(await request.json());
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/settings");
+
+    await screen.findByLabelText(t.password.current, { exact: false });
+    await user.type(screen.getByLabelText(/^Senha atual/i), "current-password-123");
+    await user.type(screen.getByLabelText(/^Nova senha/i), "new-strong-password-123");
+    await user.type(screen.getByLabelText(/^Confirmar nova senha/i), "new-strong-password-123");
+    await user.click(screen.getByRole("button", { name: t.password.submit }));
+
+    await waitFor(() => expect(calls).toEqual([{ currentPassword: "current-password-123", newPassword: "new-strong-password-123" }]));
+    await waitFor(() => expect(screen.getByLabelText(/^Senha atual/i)).toHaveValue(""));
+  });
+
+  it("validates password confirmation and shows wrong current password error", async () => {
+    mockSession(USER_EMAIL);
+    mockSettings();
+    server.use(http.post(`${API}/api/v1/auth/password`, () => problem(401, "INVALID_CREDENTIALS")));
+    const user = userEvent.setup();
+    renderApp("/settings");
+
+    await screen.findByLabelText(/^Senha atual/i);
+    await user.type(screen.getByLabelText(/^Senha atual/i), "wrong-password-123");
+    await user.type(screen.getByLabelText(/^Nova senha/i), "new-strong-password-123");
+    await user.type(screen.getByLabelText(/^Confirmar nova senha/i), "different-password-123");
+    await user.click(screen.getByRole("button", { name: t.password.submit }));
+    expect(await screen.findByText(t.password.mismatch)).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText(/^Confirmar nova senha/i));
+    await user.type(screen.getByLabelText(/^Confirmar nova senha/i), "new-strong-password-123");
+    await user.click(screen.getByRole("button", { name: t.password.submit }));
+    expect(await screen.findByText(t.password.wrongCurrent)).toBeInTheDocument();
   });
 });
