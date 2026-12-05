@@ -1,5 +1,5 @@
 import { Suspense, useEffect } from "react";
-import { ArrowLeft, BookOpen, ClipboardList, Home, LogOut, Package, Settings, Tag, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, ChefHat, ClipboardList, Home, LogOut, Package, Settings, Tag, Users } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import logoIcon from "@/assets/login-logo.svg";
 import { useLogout, useSession } from "@/auth/session";
@@ -18,6 +18,7 @@ const navItems = [
   { to: "/products", label: messages.nav.products, end: false, icon: Tag },
   { to: "/customers", label: messages.nav.customers, end: false, icon: Users },
   { to: "/orders", label: messages.nav.orders, end: false, icon: ClipboardList },
+  { to: "/production", label: messages.nav.production, end: false, icon: ChefHat },
 ];
 const comingSoon = [
   { label: messages.nav.reports },
@@ -27,6 +28,7 @@ const defaultMobileItems = [
   { to: "/products", label: messages.nav.productsShort, end: false, icon: Tag },
   { to: "/customers", label: messages.nav.customers, end: false, icon: Users },
   { to: "/orders", label: messages.nav.ordersShort, end: false, icon: ClipboardList },
+  { to: "/production", label: messages.nav.productionShort, end: false, icon: ChefHat },
 ];
 
 function Brand({ subtitle = messages.login.brandSubtitle }: { subtitle?: string }) {
@@ -217,7 +219,7 @@ export function AppLayout() {
       {!isDesktop && !isFormRoute && (
         <nav
           aria-label={messages.nav.main}
-          className="fixed inset-x-0 bottom-0 z-10 flex border-t bg-card px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
+          className="fixed inset-x-0 bottom-0 z-10 flex overflow-x-auto border-t bg-card px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
         >
           {defaultMobileItems.map((item) => {
             const Icon = item.icon;
@@ -228,7 +230,7 @@ export function AppLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "flex min-w-0 flex-1 flex-col items-center gap-1 whitespace-nowrap rounded-xl px-0 py-1.5 text-[10px] font-medium text-muted-foreground",
+                    "flex min-w-[54px] flex-1 shrink-0 flex-col items-center gap-1 whitespace-nowrap rounded-xl px-1 py-1.5 text-[10px] font-medium text-muted-foreground",
                     isActive && "bg-[#f9d8d2] text-primary",
                   )
                 }

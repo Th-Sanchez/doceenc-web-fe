@@ -44,3 +44,7 @@ export type OrderPage = components["schemas"]["PageResponseOrderSummaryResponse"
 export type Settings = components["schemas"]["SettingsResponse"];
 export type UpdateSettingsInput = components["schemas"]["UpdateSettingsRequest"];
 export type Dashboard = components["schemas"]["DashboardResponse"];
+export type ProductionPlan = components["schemas"]["ProductionPlanResponse"];
+export type ProductionProductDemand = ProductionPlan["products"][number];
+export type ProductionRecipeDemand = ProductionPlan["recipes"][number];
+export type ProductionShoppingIngredient = ProductionPlan["ingredients"][number];

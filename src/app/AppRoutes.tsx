@@ -22,6 +22,7 @@ const CustomerFormPage = lazy(() => import("@/features/customers/pages/CustomerF
 const OrdersPage = lazy(() => import("@/features/orders/pages/OrdersPage").then((m) => ({ default: m.OrdersPage })));
 const OrderFormPage = lazy(() => import("@/features/orders/pages/OrderFormPage").then((m) => ({ default: m.OrderFormPage })));
 const OrderDetailPage = lazy(() => import("@/features/orders/pages/OrderDetailPage").then((m) => ({ default: m.OrderDetailPage })));
+const ProductionPage = lazy(() => import("@/features/production/pages/ProductionPage").then((m) => ({ default: m.ProductionPage })));
 const SettingsPage = lazy(() => import("@/features/settings/pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
@@ -59,6 +60,7 @@ export function AppRoutes() {
             <Route path="orders/new" element={<OrderFormPage />} />
             <Route path="orders/:id/edit" element={<OrderFormPage />} />
             <Route path="orders/:id" element={<OrderDetailPage />} />
+            <Route path="production" element={<ProductionPage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
         </Route>

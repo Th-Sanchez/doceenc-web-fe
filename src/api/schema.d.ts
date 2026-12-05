@@ -535,6 +535,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/production": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Production plan (products, recipe batches) and consolidated shopping list for a delivery period */
+        get: operations["get_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard": {
         parameters: {
             query?: never;
@@ -543,7 +560,7 @@ export interface paths {
             cookie?: never;
         };
         /** Deliveries, sales, cash received and receivables for the home screen */
-        get: operations["get_5"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1013,6 +1030,76 @@ export interface components {
             cost: components["schemas"]["ProductCostResponse"];
             retail: components["schemas"]["ChannelPricingResponse"];
             wholesale: components["schemas"]["ChannelPricingResponse"];
+        };
+        ProductDemand: {
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            /** Format: uuid */
+            recipeId: string;
+            recipeName: string;
+            /** Format: int32 */
+            totalQuantity: number;
+            /** Format: int32 */
+            ordersCount: number;
+            active: boolean;
+        };
+        ProductionPlanResponse: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            includePending: boolean;
+            summary: components["schemas"]["Summary"];
+            products: components["schemas"]["ProductDemand"][];
+            recipes: components["schemas"]["RecipeDemand"][];
+            ingredients: components["schemas"]["ShoppingIngredient"][];
+        };
+        RecipeDemand: {
+            /** Format: uuid */
+            recipeId: string;
+            recipeName: string;
+            yieldQuantity: number;
+            /** @enum {string} */
+            yieldUnit: "GRAM" | "MILLILITER" | "UNIT";
+            totalYieldNeeded: number;
+            exactBatches: number;
+            /** Format: int32 */
+            wholeBatches: number;
+            /** Format: int32 */
+            prepTimeMinutes: number | null;
+            /** Format: int32 */
+            estimatedPrepMinutes: number | null;
+            active: boolean;
+        };
+        ShoppingIngredient: {
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            brandSupplier: string | null;
+            categoryName: string;
+            /** @enum {string} */
+            baseUnit: "GRAM" | "MILLILITER" | "UNIT";
+            quantityNeeded: number;
+            packageQuantity: number;
+            packagePrice: number;
+            /** Format: int32 */
+            packagesToBuy: number;
+            estimatedUsageCost: number;
+            estimatedPurchaseCost: number;
+            active: boolean;
+        };
+        Summary: {
+            /** Format: int64 */
+            ordersCount: number;
+            /** Format: int64 */
+            undatedOrdersCount: number;
+            /** Format: int32 */
+            totalUnits: number;
+            /** Format: int32 */
+            estimatedPrepMinutes: number;
+            estimatedUsageCost: number;
+            estimatedPurchaseCost: number;
         };
         OrderSummaryResponse: {
             /** Format: uuid */
@@ -2212,6 +2299,30 @@ export interface operations {
         };
     };
     get_5: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                includePending?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProductionPlanResponse"];
+                };
+            };
+        };
+    };
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
