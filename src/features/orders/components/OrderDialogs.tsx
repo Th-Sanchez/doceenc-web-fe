@@ -32,6 +32,21 @@ export function ConfirmOrderDialog({ order, open, onOpenChange }: { order: Order
   const [notes, setNotes] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setIncludePayment(false);
+      setAmount("");
+      setMethod("PIX");
+      setPaidOn(toIsoDate(new Date()));
+      setNotes("");
+      setValidationError(null);
+      mutation.reset();
+    } else {
+      setPaidOn(toIsoDate(new Date()));
+    }
+    onOpenChange(nextOpen);
+  };
+
   const submit = () => {
     setValidationError(null);
     let initialPayment;
@@ -51,12 +66,12 @@ export function ConfirmOrderDialog({ order, open, onOpenChange }: { order: Order
 
     mutation.mutate(
       { id: order.id, body: initialPayment ? { initialPayment } : {} },
-      { onSuccess: () => onOpenChange(false) },
+      { onSuccess: () => handleOpenChange(false) },
     );
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <div>
           <DialogTitle>{t.confirm.title}</DialogTitle>
@@ -106,6 +121,20 @@ export function RecordPaymentDialog({ order, open, onOpenChange }: { order: Orde
   const [validationError, setValidationError] = useState<string | null>(null);
   const balance = order.balance ?? 0;
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setAmount("");
+      setMethod("PIX");
+      setPaidOn(toIsoDate(new Date()));
+      setNotes("");
+      setValidationError(null);
+      mutation.reset();
+    } else {
+      setPaidOn(toIsoDate(new Date()));
+    }
+    onOpenChange(nextOpen);
+  };
+
   const submit = () => {
     const parsed = parseDecimal(amount);
     if (parsed === null || parsed <= 0 || parsed > balance) {
@@ -118,12 +147,12 @@ export function RecordPaymentDialog({ order, open, onOpenChange }: { order: Orde
         id: order.id,
         body: { amount: parsed, method, ...(paidOn ? { paidOn } : {}), ...(notes.trim() ? { notes: notes.trim() } : {}) },
       },
-      { onSuccess: () => onOpenChange(false) },
+      { onSuccess: () => handleOpenChange(false) },
     );
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <div>
           <DialogTitle>{t.payment.title}</DialogTitle>
@@ -164,8 +193,16 @@ export function CancelOrderDialog({ order, open, onOpenChange }: { order: Order;
   const [refundMethod, setRefundMethod] = useState<OrderPaymentMethod>("PIX");
   const paidAmount = order.paidAmount ?? 0;
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setRefundMethod("PIX");
+      mutation.reset();
+    }
+    onOpenChange(nextOpen);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <div>
           <DialogTitle>{t.cancelOrder.title}</DialogTitle>
@@ -185,7 +222,7 @@ export function CancelOrderDialog({ order, open, onOpenChange }: { order: Order;
           <DialogClose asChild><Button variant="outline">{t.cancelOrder.close}</Button></DialogClose>
           <Button variant="outline" className="text-destructive" onClick={() => mutation.mutate(
             { id: order.id, body: paidAmount > 0 ? { refundMethod } : {} },
-            { onSuccess: () => onOpenChange(false) },
+            { onSuccess: () => handleOpenChange(false) },
           )} disabled={mutation.isPending}>
             {mutation.isPending ? t.cancelOrder.cancelling : t.cancelOrder.confirm}
           </Button>
@@ -197,8 +234,12 @@ export function CancelOrderDialog({ order, open, onOpenChange }: { order: Order;
 
 export function VoidPaymentDialog({ order, paymentId, open, onOpenChange }: { order: Order; paymentId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const mutation = useVoidOrderPayment();
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) mutation.reset();
+    onOpenChange(nextOpen);
+  };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <div>
           <DialogTitle>{t.detail.voidPaymentTitle}</DialogTitle>
@@ -207,7 +248,7 @@ export function VoidPaymentDialog({ order, paymentId, open, onOpenChange }: { or
         {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
         <DialogFooter>
           <DialogClose asChild><Button variant="outline">{t.payment.cancel}</Button></DialogClose>
-          <Button variant="outline" className="text-destructive" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: order.id, paymentId }, { onSuccess: () => onOpenChange(false) })}>
+          <Button variant="outline" className="text-destructive" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: order.id, paymentId }, { onSuccess: () => handleOpenChange(false) })}>
             {mutation.isPending ? t.confirm.confirming : t.detail.confirmVoid}
           </Button>
         </DialogFooter>

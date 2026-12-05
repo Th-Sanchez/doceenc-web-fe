@@ -3,6 +3,7 @@ import { api } from "@/api/client";
 import type { Category } from "@/api/types";
 import { unwrap } from "@/api/unwrap";
 import { ingredientKeys } from "@/features/ingredients/queries";
+import { recipeKeys } from "@/features/recipes/queries";
 
 export type CategoryType = Category["type"];
 
@@ -25,9 +26,8 @@ export const useIngredientCategories = (enabled = true) => useCategories("INGRED
 export const useRecipeCategories = (enabled = true) => useCategories("RECIPE", enabled);
 
 /**
- * The ingredient list embeds each category's name, so it is refreshed together with the categories.
- * Recipes embed it too, but recipe reads are never fresh (see recipes/queries.ts), so they pick the
- * change up on their own and this feature does not need to know about recipes.
+ * Ingredients and recipes embed each category's name, so both are invalidated together with
+ * categories to keep mounted screens in sync immediately after a rename or delete.
  */
 function useCategoryMutation<TVariables, TResult>(request: (variables: TVariables) => Promise<TResult>) {
   const queryClient = useQueryClient();
@@ -37,6 +37,7 @@ function useCategoryMutation<TVariables, TResult>(request: (variables: TVariable
       Promise.all([
         queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
         queryClient.invalidateQueries({ queryKey: ingredientKeys.all }),
+        queryClient.invalidateQueries({ queryKey: recipeKeys.all }),
       ]),
   });
 }

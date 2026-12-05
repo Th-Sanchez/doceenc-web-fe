@@ -20,11 +20,14 @@ export function applyServerError<T extends FieldValues>(
 ): string | null {
   if (error instanceof ApiError) {
     let placed = false;
+    const unmapped = new Set<string>();
     for (const { field, code } of error.fieldErrors) {
       const target = fields[field];
       if (target) {
         setError(target, { type: "server", message: messageForFieldError(code) });
         placed = true;
+      } else {
+        unmapped.add(messageForFieldError(code));
       }
     }
     const byCode = error.code ? codes[error.code] : undefined;
@@ -32,7 +35,7 @@ export function applyServerError<T extends FieldValues>(
       setError(byCode, { type: "server", message: messageForError(error) });
       placed = true;
     }
-    if (placed) return null;
+    if (placed) return unmapped.size > 0 ? [...unmapped].join(" ") : null;
   }
   return messageForError(error);
 }

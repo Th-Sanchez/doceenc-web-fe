@@ -91,13 +91,11 @@ function CustomerCards({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="truncate font-display text-xl font-semibold">{customer.name}</h2>
-              {customer.storeName ? (
+              {customer.storeName && (
                 <p className="mt-1 flex items-center gap-1 text-sm text-[#554245]">
                   <Store aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="truncate">{customer.storeName}</span>
                 </p>
-              ) : (
-                <p className="mt-1 text-xs text-muted-foreground">{t.noPhone}</p>
               )}
               {!customer.active && <span className="mt-2 inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">{t.archivedTag}</span>}
             </div>
@@ -112,7 +110,9 @@ function CustomerCards({
                 <Phone aria-hidden className="size-3.5 text-emerald-800" />
                 {formatCustomerPhone(customer.phone)}
               </a>
-            ) : <span />}
+            ) : (
+              <span className="text-xs text-muted-foreground">{t.noPhone}</span>
+            )}
             <CustomerActions customer={customer} onArchive={onArchive} />
           </div>
         </li>

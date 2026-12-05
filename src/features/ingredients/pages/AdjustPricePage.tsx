@@ -159,5 +159,5 @@ function AdjustPriceForm({ ingredient }: { ingredient: Ingredient }) {
 }
 
 export function AdjustPricePage() {
-  return <IngredientGate>{(ingredient) => <AdjustPriceForm ingredient={ingredient} />}</IngredientGate>;
+  return <IngredientGate>{(ingredient) => <AdjustPriceForm key={ingredient.id} ingredient={ingredient} />}</IngredientGate>;
 }

@@ -22,6 +22,10 @@ const t = messages.orders;
 
 export function OrderFormPage() {
   const { id } = useParams();
+  return <OrderFormContent key={id ?? "new"} id={id} />;
+}
+
+function OrderFormContent({ id }: { id?: string }) {
   const isEditing = id !== undefined;
   const navigate = useNavigate();
   const order = useOrder(id);

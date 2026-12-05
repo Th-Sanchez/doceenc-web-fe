@@ -12,7 +12,7 @@ import { Field } from "@/components/ui/field";
 import { fieldProps } from "@/components/ui/field-props";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { messages } from "@/i18n/messages";
+import { messageForError, messages } from "@/i18n/messages";
 import { applyServerError, type ServerErrorMapping } from "@/lib/form-errors";
 import { toIsoDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -83,7 +83,11 @@ export function NewIngredientPage() {
   });
 
   const onRestoreTwin = () => {
-    if (archivedTwin) restore.mutate(archivedTwin.id, { onSuccess: () => navigate("/ingredients") });
+    if (!archivedTwin) return;
+    restore.mutate(archivedTwin.id, {
+      onSuccess: () => navigate("/ingredients"),
+      onError: (error) => setFormError(messageForError(error)),
+    });
   };
 
   return (

@@ -54,5 +54,5 @@ function EditProduct({ product }: { product: Product }) {
 }
 
 export function EditProductPage() {
-  return <ProductGate>{(product) => <EditProduct product={product} />}</ProductGate>;
+  return <ProductGate>{(product) => <EditProduct key={product.id} product={product} />}</ProductGate>;
 }

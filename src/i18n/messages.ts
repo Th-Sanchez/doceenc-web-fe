@@ -4,6 +4,12 @@ import { ApiError } from "@/api/problem";
 export const messages = {
   appName: import.meta.env.VITE_APP_NAME ?? "Doceenc",
   loading: "Carregando…",
+  errorBoundary: {
+    title: "Algo deu errado por aqui",
+    description: "Ocorreu um erro inesperado ao exibir esta tela. Seus dados salvos continuam seguros.",
+    retry: "Tentar novamente",
+    goHome: "Voltar ao início",
+  },
   nav: {
     main: "Principal",
     home: "Início",

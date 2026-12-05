@@ -54,5 +54,5 @@ function EditRecipe({ recipe }: { recipe: Recipe }) {
 }
 
 export function EditRecipePage() {
-  return <RecipeGate>{(recipe) => <EditRecipe recipe={recipe} />}</RecipeGate>;
+  return <RecipeGate>{(recipe) => <EditRecipe key={recipe.id} recipe={recipe} />}</RecipeGate>;
 }

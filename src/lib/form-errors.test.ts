@@ -39,4 +39,21 @@ describe("applyServerError", () => {
     );
     expect(setError).not.toHaveBeenCalled();
   });
+
+  it("keeps unmapped field errors in the alert even when another field matched", () => {
+    const setError = vi.fn();
+    const error = toApiError(400, {
+      code: "VALIDATION_FAILED",
+      errors: [
+        { field: "price.packagePrice", code: "DecimalMin" },
+        { field: "unknownField", code: "NotNull" },
+      ],
+    });
+
+    expect(applyServerError<Fields>(error, setError, mapping)).toBe("Campo obrigatório.");
+    expect(setError).toHaveBeenCalledWith("packagePrice", {
+      type: "server",
+      message: "O valor está abaixo do mínimo permitido.",
+    });
+  });
 });

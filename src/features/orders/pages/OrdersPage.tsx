@@ -29,36 +29,44 @@ const tabs: { value: OrderStatus | "ALL"; label: string }[] = [
   { value: "CANCELLED", label: t.tabs.cancelled },
 ];
 
-interface OrdersViewState {
-  activeTab: OrderStatus | "ALL";
-  search: string;
-  customerId: string;
-  paymentStatus: string;
-  fulfillmentType: string;
-  deliveryFrom: string;
-  deliveryTo: string;
-  page: number;
-  mobilePage: number;
+const paymentStatuses: OrderPaymentStatus[] = ["UNPAID", "PARTIAL", "PAID"];
+const fulfillmentTypes = ["PICKUP", "DELIVERY"] as const;
+
+type UrlFilterKey = "activeTab" | "search" | "customerId" | "paymentStatus" | "fulfillmentType" | "deliveryFrom" | "deliveryTo" | "page";
+
+function parseNonNegativeInt(raw: string | null): number {
+  if (!raw) return 0;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 }
 
-const initialViewState: OrdersViewState = {
-  activeTab: "ALL",
-  search: "",
-  customerId: "",
-  paymentStatus: "",
-  fulfillmentType: "",
-  deliveryFrom: "",
-  deliveryTo: "",
-  page: 0,
-  mobilePage: 0,
-};
-
-function updateView<K extends keyof OrdersViewState>(state: OrdersViewState, key: K, value: OrdersViewState[K]): OrdersViewState {
+function readOrdersView(searchParams: URLSearchParams) {
+  const shortcut = parseOrderListShortcut(searchParams);
+  const rawPayment = searchParams.get("paymentStatus");
+  const rawFulfillment = searchParams.get("fulfillmentType");
   return {
-    ...state,
-    [key]: value,
-    ...(key === "page" || key === "mobilePage" ? {} : { page: 0, mobilePage: 0 }),
+    activeTab: (shortcut.status ?? "ALL") as OrderStatus | "ALL",
+    search: searchParams.get("q") ?? "",
+    customerId: searchParams.get("customerId") ?? "",
+    paymentStatus: paymentStatuses.find((candidate) => candidate === rawPayment) ?? "",
+    fulfillmentType: fulfillmentTypes.find((candidate) => candidate === rawFulfillment) ?? "",
+    deliveryFrom: shortcut.deliveryFrom ?? "",
+    deliveryTo: shortcut.deliveryTo ?? "",
+    page: parseNonNegativeInt(searchParams.get("page")),
   };
+}
+
+function buildSearchParams(view: ReturnType<typeof readOrdersView>): URLSearchParams {
+  const params = new URLSearchParams();
+  if (view.activeTab !== "ALL") params.set("status", view.activeTab);
+  if (view.search) params.set("q", view.search);
+  if (view.customerId) params.set("customerId", view.customerId);
+  if (view.paymentStatus) params.set("paymentStatus", view.paymentStatus);
+  if (view.fulfillmentType) params.set("fulfillmentType", view.fulfillmentType);
+  if (view.deliveryFrom) params.set("deliveryFrom", view.deliveryFrom);
+  if (view.deliveryTo) params.set("deliveryTo", view.deliveryTo);
+  if (view.page > 0) params.set("page", String(view.page));
+  return params;
 }
 
 function orderDate(date: string | null) {
@@ -96,19 +104,22 @@ export function OrdersPage() {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const navigate = useNavigate();
   const customers = useCustomers();
-  const [searchParams] = useSearchParams();
-  const [view, setView] = useState<OrdersViewState>(() => {
-    const shortcut = parseOrderListShortcut(searchParams);
-    return {
-      ...initialViewState,
-      activeTab: shortcut.status ?? "ALL",
-      deliveryFrom: shortcut.deliveryFrom ?? "",
-      deliveryTo: shortcut.deliveryTo ?? "",
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = useMemo(() => readOrdersView(searchParams), [searchParams]);
+  const { activeTab, search, customerId, paymentStatus, fulfillmentType, deliveryFrom, deliveryTo, page } = view;
+  const filterKey = `${activeTab}|${customerId}|${paymentStatus}|${deliveryFrom}|${deliveryTo}`;
+  const [mobilePagination, setMobilePagination] = useState({ key: filterKey, page: 0 });
+  const mobilePage = mobilePagination.key === filterKey ? mobilePagination.page : 0;
+
+  const setFilter = <K extends UrlFilterKey>(key: K, value: ReturnType<typeof readOrdersView>[K]) => {
+    const next = {
+      ...view,
+      [key]: value,
+      ...(key === "page" ? {} : { page: 0 }),
     };
-  });
-  const { activeTab, search, customerId, paymentStatus, fulfillmentType, deliveryFrom, deliveryTo, page, mobilePage } = view;
-  const setFilter = <K extends keyof OrdersViewState>(key: K, value: OrdersViewState[K]) =>
-    setView((current) => updateView(current, key, value));
+    setSearchParams(buildSearchParams(next), { replace: true });
+    if (key !== "page") setMobilePagination({ key: `${next.activeTab}|${next.customerId}|${next.paymentStatus}|${next.deliveryFrom}|${next.deliveryTo}`, page: 0 });
+  };
 
   const filters = useMemo<OrderListParams>(() => ({
     ...(activeTab === "ALL" ? {} : { status: [activeTab] }),
@@ -150,7 +161,8 @@ export function OrdersPage() {
   const hasFilters = Boolean(customerId || paymentStatus || fulfillmentType || deliveryFrom || deliveryTo || search || activeTab !== "ALL");
 
   const resetFilters = () => {
-    setView(initialViewState);
+    setSearchParams(new URLSearchParams(), { replace: true });
+    setMobilePagination({ key: "ALL||||", page: 0 });
   };
 
   const firstPageCount = listResults[0]?.data?.items.length ?? 0;
@@ -298,8 +310,8 @@ export function OrdersPage() {
               <span>{hasLocalFilter ? t.localPagination(filteredOrders.length) : t.pagination(firstPageCount, response?.totalElements ?? 0)}</span>
               <div className="flex items-center gap-2">
                 <span>{t.page(page + 1, response?.totalPages ?? 1)}</span>
-                <Button variant="outline" size="sm" className="size-9 px-0" aria-label={t.previous} disabled={page === 0} onClick={() => setView((current) => updateView(current, "page", Math.max(0, current.page - 1)))}><ChevronLeft aria-hidden className="size-4" /></Button>
-                <Button variant="outline" size="sm" className="size-9 px-0" aria-label={t.next} disabled={page + 1 >= (response?.totalPages ?? 1)} onClick={() => setView((current) => updateView(current, "page", current.page + 1))}><ChevronRight aria-hidden className="size-4" /></Button>
+                <Button variant="outline" size="sm" className="size-9 px-0" aria-label={t.previous} disabled={page === 0} onClick={() => setFilter("page", Math.max(0, page - 1))}><ChevronLeft aria-hidden className="size-4" /></Button>
+                <Button variant="outline" size="sm" className="size-9 px-0" aria-label={t.next} disabled={page + 1 >= (response?.totalPages ?? 1)} onClick={() => setFilter("page", page + 1)}><ChevronRight aria-hidden className="size-4" /></Button>
               </div>
             </div>
           </div>
@@ -308,7 +320,7 @@ export function OrdersPage() {
             {filteredOrders.map((order) => <OrderSummaryCard key={order.id} order={order} />)}
             <p className="text-center text-xs text-muted-foreground">{hasLocalFilter ? t.localPagination(filteredOrders.length) : t.pagination(filteredOrders.length, response?.totalElements ?? 0)}</p>
             {mobilePage + 1 < (response?.totalPages ?? 1) && (
-              <Button variant="outline" disabled={listResults.some((result) => result.isFetching)} onClick={() => setView((current) => updateView(current, "mobilePage", current.mobilePage + 1))}>
+              <Button variant="outline" disabled={listResults.some((result) => result.isFetching)} onClick={() => setMobilePagination({ key: filterKey, page: mobilePage + 1 })}>
                 {t.loadMore}
               </Button>
             )}

@@ -76,7 +76,12 @@ function EditIngredientForm({ ingredient }: { ingredient: Ingredient }) {
         </Field>
 
         <Field id="categoryId" label={t.category} hint={messages.form.required} error={errors.categoryId?.message}>
-          <Select disabled={categories.isPending} {...fieldProps("categoryId", errors.categoryId?.message)} {...register("categoryId")}>
+          <Select
+            key={categories.isPending ? "loading" : "ready"}
+            disabled={categories.isPending}
+            {...fieldProps("categoryId", errors.categoryId?.message)}
+            {...register("categoryId")}
+          >
             {categories.data?.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -147,5 +152,5 @@ function EditIngredientForm({ ingredient }: { ingredient: Ingredient }) {
 }
 
 export function EditIngredientPage() {
-  return <IngredientGate>{(ingredient) => <EditIngredientForm ingredient={ingredient} />}</IngredientGate>;
+  return <IngredientGate>{(ingredient) => <EditIngredientForm key={ingredient.id} ingredient={ingredient} />}</IngredientGate>;
 }

@@ -38,8 +38,9 @@ const loginSchema = z.object({
 type LoginForm = z.infer<typeof loginSchema>;
 
 function destinationAfterLogin(state: unknown): string {
-  const from = (state as { from?: { pathname?: string } } | null)?.from?.pathname;
-  return from && from !== "/login" ? from : "/";
+  const from = (state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from;
+  if (!from?.pathname || from.pathname === "/login") return "/";
+  return `${from.pathname}${from.search ?? ""}${from.hash ?? ""}`;
 }
 
 export function LoginPage() {
