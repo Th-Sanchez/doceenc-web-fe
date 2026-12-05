@@ -9,6 +9,16 @@ import "./index.css";
 
 const queryClient = createQueryClient();
 
+// Reload once when a deploy invalidates a lazy-loaded JS chunk on an already-open tab.
+window.addEventListener("vite:preloadError", (event) => {
+  const key = "doceenc:chunk-reloaded";
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, "1");
+  event.preventDefault();
+  window.location.reload();
+});
+sessionStorage.removeItem("doceenc:chunk-reloaded");
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary>

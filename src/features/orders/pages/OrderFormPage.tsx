@@ -2,7 +2,7 @@ import { CalendarDays, LoaderCircle, MapPin, Minus, Plus, Save, ShoppingBag, Sto
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { FormEvent } from "react";
-import type { OrderFulfillmentType } from "@/api/types";
+import type { OrderFulfillmentType, OrderSimulationInput } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
@@ -12,6 +12,7 @@ import { useCustomers } from "@/features/customers/queries";
 import { useProducts } from "@/features/products/queries";
 import { messageForError, messages } from "@/i18n/messages";
 import { formatMoney } from "@/lib/format";
+import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { cn } from "@/lib/utils";
 import { OrderProductImage } from "../components/OrderProductImage";
 import { useCreateOrder, useOrder, useOrderSimulation, useUpdateOrder } from "../queries";
@@ -53,11 +54,20 @@ function OrderFormContent({ id }: { id?: string }) {
   const activeCustomers = customers.data?.filter((customer) => customer.active) ?? [];
   const availableProducts = products.data?.filter((product) => product.active) ?? [];
   const selectedCustomer = customers.data?.find((customer) => customer.id === draft.customerId);
-  const simulationInput = useMemo(() => {
-    if (!draft.customerId || draft.items.length === 0 || draft.items.some((item) => item.quantity < 1)) return null;
-    return { customerId: draft.customerId, items: draft.items.map(({ productId, quantity }) => ({ productId, quantity })) };
-  }, [draft.customerId, draft.items]);
+  const simulationKey =
+    !draft.customerId || draft.items.length === 0 || draft.items.some((item) => item.quantity < 1)
+      ? null
+      : JSON.stringify({
+          customerId: draft.customerId,
+          items: draft.items.map(({ productId, quantity }) => ({ productId, quantity })),
+        });
+  const debouncedSimulationKey = useDebouncedValue(simulationKey, 300);
+  const simulationInput = useMemo(
+    () => (debouncedSimulationKey ? (JSON.parse(debouncedSimulationKey) as OrderSimulationInput) : null),
+    [debouncedSimulationKey],
+  );
   const simulation = useOrderSimulation(simulationInput);
+  const simulated = simulationInput ? simulation.data : undefined;
 
   const updateDraft = <K extends keyof OrderDraft>(key: K, value: OrderDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -225,7 +235,7 @@ function OrderFormContent({ id }: { id?: string }) {
               <div className="flex flex-col divide-y">
                 {draft.items.map((item) => {
                   const product = products.data?.find((entry) => entry.id === item.productId);
-                  const simulatedItem = simulation.data?.items.find((entry) => entry.productId === item.productId);
+                  const simulatedItem = simulated?.items.find((entry) => entry.productId === item.productId);
                   return (
                     <div key={item.productId} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                       <OrderProductImage name={product?.name ?? simulatedItem?.productName ?? ""} />
@@ -264,7 +274,7 @@ function OrderFormContent({ id }: { id?: string }) {
                 <Button type="button" variant="outline" onClick={addProduct} disabled={!selectedProductId}><Plus aria-hidden className="size-4" /><span className="hidden sm:inline">{t.form.addItem}</span></Button>
               </div>
               {fieldErrors.items && <p role="alert" className="text-sm text-destructive">{fieldErrors.items}</p>}
-              {simulation.data?.items.some((item) => item.issue) && <p role="alert" className="text-sm text-destructive">{t.form.itemPriceError}</p>}
+              {simulated?.items.some((item) => item.issue) && <p role="alert" className="text-sm text-destructive">{t.form.itemPriceError}</p>}
               {simulation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(simulation.error)}</p>}
             </Card>
           </div>
@@ -273,10 +283,10 @@ function OrderFormContent({ id }: { id?: string }) {
             <Card className="flex flex-col gap-4 rounded-2xl border-0 p-5 shadow-sm sm:p-6 lg:sticky lg:top-20">
               <h2 className="font-display text-lg font-bold">{t.form.total}</h2>
               {simulation.isFetching && <p role="status" className="text-sm text-muted-foreground">{messages.loading}</p>}
-              <p className="font-display text-3xl font-bold text-primary">{simulation.data ? formatMoney(simulation.data.totalAmount) : "—"}</p>
-              {simulation.data && (
+              <p className="font-display text-3xl font-bold text-primary">{simulated ? formatMoney(simulated.totalAmount) : "—"}</p>
+              {simulated && (
                 <p className="rounded-lg bg-[#fbf8f6] px-3 py-2 text-sm text-muted-foreground">
-                  {t.form.priceChannel}: <span className="font-semibold text-foreground">{simulation.data.priceChannel === "WHOLESALE" ? "Lojista" : "Varejo"}</span>
+                  {t.form.priceChannel}: <span className="font-semibold text-foreground">{simulated.priceChannel === "WHOLESALE" ? "Lojista" : "Varejo"}</span>
                 </p>
               )}
               {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}

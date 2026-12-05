@@ -10,9 +10,10 @@ import { mockDashboard } from "@/test/dashboard";
 
 async function fillAndSubmit(email: string, password: string) {
   const user = userEvent.setup();
+  const submitButton = await screen.findByRole("button", { name: "Entrar na Confeitaria" });
   if (email) await user.type(screen.getByLabelText("E-mail de acesso"), email);
   if (password) await user.type(screen.getByLabelText("Sua senha secreta"), password);
-  await user.click(screen.getByRole("button", { name: "Entrar na Confeitaria" }));
+  await user.click(submitButton);
 }
 
 beforeEach(() => {

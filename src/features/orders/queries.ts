@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import type {
   Order,
@@ -35,6 +35,7 @@ export function useOrders(params: OrderListParams) {
   return useQuery({
     queryKey: orderKeys.list(params),
     queryFn: () => unwrap(api.GET("/api/v1/orders", { params: { query: params } })),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -51,6 +52,8 @@ export function useOrderSimulation(input: OrderSimulationInput | null) {
     queryKey: input ? orderKeys.simulation(input) : ["orderSimulation", null],
     queryFn: () => unwrap(api.POST("/api/v1/orders/simulation", { body: input as OrderSimulationInput })),
     enabled: input !== null,
+    placeholderData: keepPreviousData,
+    staleTime: 0,
   });
 }
 
@@ -60,7 +63,10 @@ function useOrderMutation<TVariables>(request: (variables: TVariables) => Promis
     mutationFn: request,
     onSuccess: (order) => {
       queryClient.setQueryData(orderKeys.detail(order.id), order);
-      return queryClient.invalidateQueries({ queryKey: orderKeys.all });
+      return queryClient.invalidateQueries({
+        queryKey: orderKeys.all,
+        predicate: (query) => query.queryKey[1] !== "detail" || query.queryKey[2] !== order.id,
+      });
     },
   });
 }

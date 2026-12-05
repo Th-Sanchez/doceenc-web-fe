@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ArrowLeft, BookOpen, ClipboardList, Home, LogOut, Package, Settings, Tag, Users } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import logoIcon from "@/assets/login-logo.svg";
@@ -196,7 +197,15 @@ export function AppLayout() {
             !isDesktop && isFormRoute && "pb-6",
           )}
         >
-          <Outlet />
+          <Suspense
+            fallback={
+              <div role="status" aria-label={messages.loading} className="flex min-h-[40vh] items-center justify-center p-6">
+                <div className="h-24 w-full max-w-2xl animate-pulse rounded-2xl bg-muted/70" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

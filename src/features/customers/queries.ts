@@ -30,7 +30,7 @@ function useCustomerMutation<TVariables>(request: (variables: TVariables) => Pro
     mutationFn: request,
     onSuccess: (customer) => {
       queryClient.setQueryData(customerKeys.detail(customer.id), customer);
-      return queryClient.invalidateQueries({ queryKey: customerKeys.all });
+      return queryClient.invalidateQueries({ queryKey: customerKeys.list() });
     },
   });
 }

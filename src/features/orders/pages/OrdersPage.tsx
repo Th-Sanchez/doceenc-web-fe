@@ -1,7 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardList, Eye, Filter, MoreHorizontal, PackageCheck, Pencil, Plus, Search, Truck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { useQueries } from "@tanstack/react-query";
+import { keepPreviousData, useQueries } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import type { OrderPaymentStatus, OrderStatus, OrderSummary } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -140,6 +140,7 @@ export function OrdersPage() {
     queries: orderQueries.map((params) => ({
       queryKey: orderKeys.list(params),
       queryFn: () => unwrap(api.GET("/api/v1/orders", { params: { query: params } })),
+      placeholderData: keepPreviousData,
     })),
   });
   const isPending = listResults.some((result) => result.isPending);
