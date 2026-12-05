@@ -58,7 +58,7 @@ function EditIngredientForm({ ingredient }: { ingredient: Ingredient }) {
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
+      <div className="hidden flex-col gap-2 lg:flex">
         <Link to="/ingredients" className="flex items-center gap-1 text-sm font-semibold text-primary">
           <ArrowLeft aria-hidden className="size-4" />
           {t.back}

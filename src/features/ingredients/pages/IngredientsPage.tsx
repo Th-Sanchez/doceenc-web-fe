@@ -89,16 +89,16 @@ export function IngredientsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="hidden flex-wrap items-center justify-between gap-3 lg:flex">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="font-display text-3xl font-bold text-primary">{t.title}</h1>
+          <h1 className="font-display text-2xl font-bold text-primary lg:text-3xl">{t.title}</h1>
           {all && (
             <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-xs font-semibold text-[#765d58]">
               {t.count(activeCount)}
             </span>
           )}
         </div>
-        <Link to="/ingredients/new" className={buttonVariants()}>
+        <Link to="/ingredients/new" className={cn(buttonVariants(), "hidden lg:inline-flex")}>
           <Plus aria-hidden className="size-4" />
           {t.new}
         </Link>

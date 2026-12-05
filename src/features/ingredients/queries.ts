@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import type { CreateIngredientInput, Ingredient, PriceInput, UpdateIngredientInput } from "@/api/types";
 import { unwrap } from "@/api/unwrap";
+import { messages } from "@/i18n/messages";
+import { toast } from "@/lib/toast";
 
 export const ingredientKeys = {
   all: ["ingredients"] as const,
@@ -27,35 +29,50 @@ export function useIngredientPrices(id: string | undefined) {
 }
 
 /** Every write refreshes the list and the price histories; the promise keeps the mutation pending until then. */
-function useIngredientMutation<TVariables>(request: (variables: TVariables) => Promise<Ingredient>) {
+function useIngredientMutation<TVariables>(
+  request: (variables: TVariables) => Promise<Ingredient>,
+  successMessage: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ingredientKeys.all }),
+    onSuccess: () => {
+      toast.success(successMessage);
+      return queryClient.invalidateQueries({ queryKey: ingredientKeys.all });
+    },
   });
 }
 
 export const useCreateIngredient = () =>
-  useIngredientMutation((body: CreateIngredientInput) => unwrap(api.POST("/api/v1/ingredients", { body })));
+  useIngredientMutation(
+    (body: CreateIngredientInput) => unwrap(api.POST("/api/v1/ingredients", { body })),
+    messages.toast.ingredientCreated,
+  );
 
 export const useUpdateIngredient = () =>
-  useIngredientMutation(({ id, ...body }: { id: string } & UpdateIngredientInput) =>
-    unwrap(api.PUT("/api/v1/ingredients/{id}", { params: { path: { id } }, body })),
+  useIngredientMutation(
+    ({ id, ...body }: { id: string } & UpdateIngredientInput) =>
+      unwrap(api.PUT("/api/v1/ingredients/{id}", { params: { path: { id } }, body })),
+    messages.toast.ingredientUpdated,
   );
 
 export const useRegisterPurchase = () =>
-  useIngredientMutation(({ id, ...body }: { id: string } & PriceInput) =>
-    unwrap(api.POST("/api/v1/ingredients/{id}/prices", { params: { path: { id } }, body })),
+  useIngredientMutation(
+    ({ id, ...body }: { id: string } & PriceInput) =>
+      unwrap(api.POST("/api/v1/ingredients/{id}/prices", { params: { path: { id } }, body })),
+    messages.toast.ingredientPriceRegistered,
   );
 
 export const useArchiveIngredient = () =>
-  useIngredientMutation((id: string) =>
-    unwrap(api.POST("/api/v1/ingredients/{id}/archive", { params: { path: { id } } })),
+  useIngredientMutation(
+    (id: string) => unwrap(api.POST("/api/v1/ingredients/{id}/archive", { params: { path: { id } } })),
+    messages.toast.ingredientArchived,
   );
 
 export const useRestoreIngredient = () =>
-  useIngredientMutation((id: string) =>
-    unwrap(api.POST("/api/v1/ingredients/{id}/restore", { params: { path: { id } } })),
+  useIngredientMutation(
+    (id: string) => unwrap(api.POST("/api/v1/ingredients/{id}/restore", { params: { path: { id } } })),
+    messages.toast.ingredientRestored,
   );
 
 /** One ingredient, read from the catalog cache (there is no GET by id: the list already has everything). */

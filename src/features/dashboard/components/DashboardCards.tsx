@@ -169,18 +169,29 @@ export function DashboardCards({ data }: { data: Dashboard }) {
               <span className="ml-1 text-xs font-normal text-muted-foreground">({receivable.dueOnDelivery.ordersCount})</span>
             </dd>
           </div>
-          <div
-            className={cn(
-              "flex items-center justify-between gap-2 rounded-lg px-2 py-1.5",
-              receivable.unpaidDelivered.ordersCount > 0 && "bg-[#fdecea] text-destructive",
-            )}
-          >
-            <dt>{t.receivable.unpaidDelivered}</dt>
-            <dd className="font-semibold">
-              {formatMoney(receivable.unpaidDelivered.amount)}
-              <span className="ml-1 text-xs font-normal">({receivable.unpaidDelivered.ordersCount})</span>
-            </dd>
-          </div>
+          {receivable.unpaidDelivered.ordersCount > 0 ? (
+            <Link
+              to={orderListHref({ status: "DELIVERED", paymentStatus: "OPEN" })}
+              className="flex items-center justify-between gap-2 rounded-lg bg-[#fdecea] px-2 py-1.5 text-destructive transition-colors hover:bg-[#fbdcd8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <dt>{t.receivable.unpaidDelivered}</dt>
+              <dd className="flex items-center gap-1 font-semibold">
+                <span>
+                  {formatMoney(receivable.unpaidDelivered.amount)}
+                  <span className="ml-1 text-xs font-normal">({receivable.unpaidDelivered.ordersCount})</span>
+                </span>
+                <ChevronRight aria-hidden className="size-4 shrink-0" />
+              </dd>
+            </Link>
+          ) : (
+            <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5">
+              <dt>{t.receivable.unpaidDelivered}</dt>
+              <dd className="font-semibold">
+                {formatMoney(receivable.unpaidDelivered.amount)}
+                <span className="ml-1 text-xs font-normal">(0)</span>
+              </dd>
+            </div>
+          )}
         </dl>
       </CardShell>
     </div>

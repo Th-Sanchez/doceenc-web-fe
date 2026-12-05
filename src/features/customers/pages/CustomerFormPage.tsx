@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { messageForError, messages } from "@/i18n/messages";
 import { applyServerError, type ServerErrorMapping } from "@/lib/form-errors";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import { toCustomerBody } from "../payload";
 import { useCreateCustomer, useCustomer, useRestoreCustomer, useUpdateCustomer } from "../queries";
@@ -111,11 +112,14 @@ function CustomerForm({ customer }: { customer?: Customer }) {
     resolver: zodResolver(customerSchema),
     defaultValues: initialCustomerValues(customer),
   });
-  const { register, handleSubmit, setValue, setError, control, formState: { errors } } = form;
+  const { register, handleSubmit, setValue, setError, control, formState: { errors, isDirty } } = form;
   const type = useWatch({ control, name: "type" });
   const name = useWatch({ control, name: "name" });
   const storeName = useWatch({ control, name: "storeName" });
   const notes = useWatch({ control, name: "notes" });
+
+  const saving = create.isPending || update.isPending;
+  useUnsavedChanges(isDirty && !saving);
 
   const submit = handleSubmit((values) => {
     setFormError(null);
@@ -127,8 +131,6 @@ function CustomerForm({ customer }: { customer?: Customer }) {
     if (customer) update.mutate({ id: customer.id, ...body }, callbacks);
     else create.mutate(body, callbacks);
   });
-
-  const saving = create.isPending || update.isPending;
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">

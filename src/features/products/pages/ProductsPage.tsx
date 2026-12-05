@@ -81,19 +81,19 @@ export function ProductsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="hidden flex-wrap items-start justify-between gap-3 lg:flex">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
-            <h1 className="font-display text-3xl font-bold">{t.title}</h1>
+            <h1 className="font-display text-2xl font-bold lg:text-3xl">{t.title}</h1>
             {all && (
               <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-xs font-semibold text-[#765d58]">
                 {t.count(activeCount)}
               </span>
             )}
           </div>
-          <p className="text-sm text-muted-foreground">{t.subtitle}</p>
+          <p className="hidden text-sm text-muted-foreground lg:block">{t.subtitle}</p>
         </div>
-        <Link to="/products/new" className={buttonVariants()}>
+        <Link to="/products/new" className={cn(buttonVariants(), "hidden lg:inline-flex")}>
           <Plus aria-hidden className="size-4" />
           {t.new}
         </Link>
@@ -145,7 +145,7 @@ export function ProductsPage() {
                 archivedCount={archivedCount}
                 onChange={onStatus}
               />
-              <div className="hidden items-center gap-2 md:flex">
+              <div className="flex items-center gap-2">
                 <Label
                   htmlFor="product-sort"
                   className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"
@@ -156,7 +156,7 @@ export function ProductsPage() {
                   id="product-sort"
                   value={sort}
                   onChange={(event) => onSort(event.target.value as ProductSortKey)}
-                  className="md:w-56"
+                  className="min-w-0 flex-1 md:w-56 md:flex-none"
                 >
                   <option value="attention">{t.sort.attention}</option>
                   <option value="name">{t.sort.name}</option>

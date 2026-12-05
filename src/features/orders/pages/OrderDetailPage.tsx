@@ -1,6 +1,7 @@
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock3, MapPin, Pencil, Phone, ReceiptText, Store, Truck, UserRound, Wallet } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock3, MapPin, MessageCircle, Pencil, Phone, ReceiptText, Store, Truck, UserRound, Wallet } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { formatCustomerPhone } from "@/features/customers/catalog";
 import { useCustomer } from "@/features/customers/queries";
 import type { OrderPayment } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -8,11 +9,18 @@ import { Card } from "@/components/ui/card";
 import { messageForError, messages } from "@/i18n/messages";
 import { formatDate, formatMoney } from "@/lib/format";
 import { OrderProductImage } from "../components/OrderProductImage";
-import { CancelOrderDialog, ConfirmOrderDialog, RecordPaymentDialog, VoidPaymentDialog } from "../components/OrderDialogs";
+import { CancelOrderDialog, ConfirmOrderDialog, DeliverOrderDialog, RecordPaymentDialog, VoidPaymentDialog } from "../components/OrderDialogs";
 import { OrderPaymentBadge, OrderStatusBadge } from "../components/OrderStatusBadge";
-import { useDeliverOrder, useOrder } from "../queries";
+import { useOrder } from "../queries";
 
 const t = messages.orders;
+
+function whatsAppHref(phone: string): string | null {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 10) return null;
+  const international = digits.length <= 11 ? `55${digits}` : digits;
+  return `https://wa.me/${international}`;
+}
 
 function formatDateTime(value: string | null) {
   if (!value) return null;
@@ -48,8 +56,8 @@ export function OrderDetailPage() {
   const navigate = useNavigate();
   const order = useOrder(id);
   const customer = useCustomer(order.data?.customer.id);
-  const deliver = useDeliverOrder();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deliverOpen, setDeliverOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [voidPaymentId, setVoidPaymentId] = useState<string | null>(null);
@@ -93,12 +101,10 @@ export function OrderDetailPage() {
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t.detail.title}</p>
-          <h1 className="font-display text-2xl font-bold">Pedido #{value.orderNumber}</h1>
+          <p className="font-display text-2xl font-bold">Pedido #{value.orderNumber}</p>
         </div>
         <OrderStatusBadge status={value.status} />
       </div>
-
-      {deliver.isError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-destructive">{messageForError(deliver.error)}</p>}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
         <div className="flex flex-col gap-4">
@@ -108,7 +114,11 @@ export function OrderDetailPage() {
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#f9d8d2] text-primary"><UserRound aria-hidden className="size-5" /></span>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.detail.customer}</p>
-                  <h2 className="font-display text-lg font-bold">{value.customer.name}</h2>
+                  <h2 className="font-display text-lg font-bold">
+                    <Link to={`/customers/${value.customer.id}/edit`} className="hover:text-primary hover:underline">
+                      {value.customer.name}
+                    </Link>
+                  </h2>
                   {value.customer.storeName && <p className="text-sm text-muted-foreground">{value.customer.storeName}</p>}
                 </div>
               </div>
@@ -121,7 +131,26 @@ export function OrderDetailPage() {
               {customer.isError ? (
                 <p role="alert" className="text-xs text-destructive">{messageForError(customer.error)}</p>
               ) : customer.data?.phone ? (
-                <p className="flex items-center gap-2 text-muted-foreground"><Phone aria-hidden className="size-4 shrink-0" />{customer.data.phone}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={`tel:${customer.data.phone}`}
+                    className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary"
+                  >
+                    <Phone aria-hidden className="size-4 shrink-0" />
+                    {formatCustomerPhone(customer.data.phone) ?? customer.data.phone}
+                  </a>
+                  {whatsAppHref(customer.data.phone) && (
+                    <a
+                      href={whatsAppHref(customer.data.phone) ?? undefined}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                    >
+                      <MessageCircle aria-hidden className="size-3.5" />
+                      {t.detail.whatsapp}
+                    </a>
+                  )}
+                </div>
               ) : null}
               <p className="flex items-center gap-2 text-muted-foreground"><Truck aria-hidden className="size-4 shrink-0" />{t.fulfillment[value.fulfillmentType]}</p>
               {value.fulfillmentType === "DELIVERY" && (
@@ -143,7 +172,11 @@ export function OrderDetailPage() {
                 <div key={`${item.productId}-${index}`} className="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
                   <OrderProductImage name={item.productName} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold">{item.productName}</p>
+                    <p className="text-sm font-semibold">
+                      <Link to={`/products/${item.productId}/edit`} className="hover:text-primary hover:underline">
+                        {item.productName}
+                      </Link>
+                    </p>
                     <p className="text-xs text-muted-foreground">{item.quantity} × {item.unitPrice === null ? "—" : formatMoney(item.unitPrice)}</p>
                     {item.issue && <p className="text-xs text-destructive">{t.form.priceIssue}</p>}
                   </div>
@@ -186,8 +219,8 @@ export function OrderDetailPage() {
               </>
             )}
             {value.status === "CONFIRMED" && (
-              <Button onClick={() => deliver.mutate(value.id)} disabled={deliver.isPending}>
-                <CheckCircle2 aria-hidden className="size-4" />{deliver.isPending ? messages.loading : t.detail.deliver}
+              <Button onClick={() => setDeliverOpen(true)}>
+                <CheckCircle2 aria-hidden className="size-4" />{t.detail.deliver}
               </Button>
             )}
             {canRegisterPayment && <Button variant={value.status === "PENDING" ? "outline" : "default"} onClick={() => setPaymentOpen(true)}><Wallet aria-hidden className="size-4" />{t.detail.registerPayment}</Button>}
@@ -204,13 +237,20 @@ export function OrderDetailPage() {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t bg-card p-3 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
         <Button variant="outline" className="flex-1" onClick={() => navigate("/orders")}><ArrowLeft aria-hidden className="size-4" />{t.detail.back}</Button>
-        {value.status === "PENDING" && <Button className="flex-1" onClick={() => setConfirmOpen(true)}>{t.detail.confirm}</Button>}
-        {canRegisterPayment && <Button className="flex-1" onClick={() => setPaymentOpen(true)}>{t.detail.registerPayment}</Button>}
+        {value.status === "PENDING" && (
+          <>
+            <Button variant="outline" className="flex-1" onClick={() => navigate(`/orders/${value.id}/edit`)}><Pencil aria-hidden className="size-4" />{t.actions.edit}</Button>
+            <Button className="flex-1" onClick={() => setConfirmOpen(true)}>{t.detail.confirm}</Button>
+          </>
+        )}
+        {value.status === "CONFIRMED" && <Button className="flex-1" onClick={() => setDeliverOpen(true)}>{t.detail.deliver}</Button>}
+        {canRegisterPayment && <Button variant={value.status === "CONFIRMED" ? "outline" : "default"} className="flex-1" onClick={() => setPaymentOpen(true)}>{t.detail.registerPayment}</Button>}
       </div>
 
       <ConfirmOrderDialog order={value} open={confirmOpen} onOpenChange={setConfirmOpen} />
+      <DeliverOrderDialog order={value} open={deliverOpen} onOpenChange={setDeliverOpen} />
       <RecordPaymentDialog order={value} open={paymentOpen} onOpenChange={setPaymentOpen} />
       <CancelOrderDialog order={value} open={cancelOpen} onOpenChange={setCancelOpen} />
       {voidPaymentId && <VoidPaymentDialog order={value} paymentId={voidPaymentId} open onOpenChange={(open) => { if (!open) setVoidPaymentId(null); }} />}

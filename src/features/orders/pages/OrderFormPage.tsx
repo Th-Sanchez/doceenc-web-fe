@@ -13,6 +13,7 @@ import { useProducts } from "@/features/products/queries";
 import { messageForError, messages } from "@/i18n/messages";
 import { formatMoney } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import { OrderProductImage } from "../components/OrderProductImage";
 import { useCreateOrder, useOrder, useOrderSimulation, useUpdateOrder } from "../queries";
@@ -70,7 +71,25 @@ function OrderFormContent({ id }: { id?: string }) {
   const simulated = simulationInput ? simulation.data : undefined;
 
   const updateDraft = <K extends keyof OrderDraft>(key: K, value: OrderDraft[K]) => {
-    setDraft((current) => ({ ...current, [key]: value }));
+    setDraft((current) => {
+      const next: OrderDraft = { ...current, [key]: value };
+      if (key === "customerId") {
+        const previousCustomer = customers.data?.find((customer) => customer.id === current.customerId);
+        const nextCustomer = customers.data?.find((customer) => customer.id === value);
+        const shouldAutoFill =
+          current.fulfillmentType === "DELIVERY" &&
+          (!current.deliveryAddress.trim() || current.deliveryAddress === (previousCustomer?.address ?? ""));
+        if (shouldAutoFill) {
+          next.deliveryAddress = nextCustomer?.address ?? "";
+        }
+      } else if (key === "fulfillmentType" && value === "DELIVERY" && !current.deliveryAddress.trim()) {
+        const customer = customers.data?.find((entry) => entry.id === current.customerId);
+        if (customer?.address) {
+          next.deliveryAddress = customer.address;
+        }
+      }
+      return next;
+    });
     setFieldErrors((current) => ({ ...current, [key]: "" }));
     setFormError(null);
   };
@@ -111,6 +130,7 @@ function OrderFormContent({ id }: { id?: string }) {
   };
 
   const saving = create.isPending || update.isPending;
+  useUnsavedChanges(draftOverride !== null && !saving);
   const pageError = customers.isError ? customers.error : products.isError ? products.error : order.isError ? order.error : null;
   const showLoadError = Boolean(pageError);
   const editAllowed = !isEditing || order.data?.status === "PENDING";

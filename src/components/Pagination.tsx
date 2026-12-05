@@ -12,12 +12,27 @@ interface Props {
   onChange: (page: number) => void;
 }
 
+function visiblePages(page: number, pageCount: number): (number | "ellipsis")[] {
+  if (pageCount <= 7) {
+    return Array.from({ length: pageCount }, (_, index) => index + 1);
+  }
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, page - 1);
+  const end = Math.min(pageCount - 1, page + 1);
+  if (start > 2) pages.push("ellipsis");
+  for (let current = start; current <= end; current++) pages.push(current);
+  if (end < pageCount - 1) pages.push("ellipsis");
+  pages.push(pageCount);
+  return pages;
+}
+
 export function Pagination({ page, pageCount, shown, total, summary, onChange }: Props) {
   const t = messages.ingredients.pagination;
+  const entries = visiblePages(page, pageCount);
   return (
     <nav aria-label={t.label} className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
       <span>{(summary ?? t.summary)(shown, total)}</span>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
         <Button
           variant="outline"
           size="sm"
@@ -28,22 +43,25 @@ export function Pagination({ page, pageCount, shown, total, summary, onChange }:
         >
           <ChevronLeft aria-hidden className="size-4" />
         </Button>
-        {Array.from({ length: pageCount }, (_, index) => {
-          const number = index + 1;
-          return (
+        {entries.map((entry, index) =>
+          entry === "ellipsis" ? (
+            <span key={`ellipsis-${index}`} aria-hidden className="px-1 text-xs text-muted-foreground">
+              …
+            </span>
+          ) : (
             <Button
-              key={number}
+              key={entry}
               variant="outline"
               size="sm"
-              aria-label={t.page(number, pageCount)}
-              aria-current={page === number ? "page" : undefined}
-              onClick={() => onChange(number)}
-              className={cn("size-8 px-0", page === number && "border-primary bg-primary text-primary-foreground hover:bg-primary")}
+              aria-label={t.page(entry, pageCount)}
+              aria-current={page === entry ? "page" : undefined}
+              onClick={() => onChange(entry)}
+              className={cn("size-8 px-0", page === entry && "border-primary bg-primary text-primary-foreground hover:bg-primary")}
             >
-              {number}
+              {entry}
             </Button>
-          );
-        })}
+          ),
+        )}
         <Button
           variant="outline"
           size="sm"

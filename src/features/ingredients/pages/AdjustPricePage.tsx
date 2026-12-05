@@ -7,7 +7,7 @@ import type { Ingredient } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { messages } from "@/i18n/messages";
-import { toInputText } from "@/lib/decimal";
+import { parseDecimal, toInputText } from "@/lib/decimal";
 import { applyServerError, type ServerErrorMapping } from "@/lib/form-errors";
 import { formatDate, formatLastPurchase, formatMoney, formatQuantity, formatUnitCost, toIsoDate } from "@/lib/format";
 import { IngredientGate } from "../components/IngredientGate";
@@ -82,6 +82,17 @@ function AdjustPriceForm({ ingredient }: { ingredient: Ingredient }) {
     },
   });
   const quantityText = watch("packageQuantity");
+  const priceText = watch("packagePrice");
+  const parsedPrice = parseDecimal(priceText ?? "");
+  const parsedQuantity = parseDecimal(quantityText ?? "");
+  const previewUnitPrice =
+    parsedPrice !== null && parsedPrice > 0 && parsedQuantity !== null && parsedQuantity > 0
+      ? parsedPrice / parsedQuantity
+      : null;
+  const previewVariation =
+    previewUnitPrice !== null && ingredient.unitPrice > 0
+      ? Math.round(((previewUnitPrice - ingredient.unitPrice) / ingredient.unitPrice) * 10000) / 100
+      : null;
 
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
@@ -97,11 +108,11 @@ function AdjustPriceForm({ ingredient }: { ingredient: Ingredient }) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Link to="/ingredients" className="flex items-center gap-1 text-sm font-semibold text-primary">
+        <Link to="/ingredients" className="hidden items-center gap-1 text-sm font-semibold text-primary lg:flex">
           <ArrowLeft aria-hidden className="size-4" />
           {messages.ingredientForm.back}
         </Link>
-        <h1 className="font-display text-2xl font-bold text-primary">{t.title}</h1>
+        <h1 className="hidden font-display text-2xl font-bold text-primary lg:block">{t.title}</h1>
         <p className="text-sm">
           <span className="font-semibold">{ingredient.name}</span>
           <span className="text-muted-foreground">
@@ -136,6 +147,16 @@ function AdjustPriceForm({ ingredient }: { ingredient: Ingredient }) {
           quantityText={quantityText}
           onQuickFill={(text) => setValue("packageQuantity", text, { shouldValidate: true, shouldDirty: true })}
         />
+
+        {previewUnitPrice !== null && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/60 px-4 py-3">
+            <div>
+              <p className="text-xs text-muted-foreground">{t.previewCost}</p>
+              <p className="text-lg font-bold text-primary">{formatUnitCost(previewUnitPrice, ingredient.baseUnit)}</p>
+            </div>
+            <VariationBadge value={previewVariation} />
+          </div>
+        )}
 
         {formError && (
           <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">

@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router";
 import { AppRoutes } from "@/app/AppRoutes";
 import { createQueryClient } from "@/app/queryClient";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { Toaster } from "@/components/Toaster";
 import "./index.css";
 
 const queryClient = createQueryClient();
@@ -26,6 +27,7 @@ createRoot(document.getElementById("root")!).render(
         <BrowserRouter>
           <AppRoutes />
         </BrowserRouter>
+        <Toaster />
       </QueryClientProvider>
     </ErrorBoundary>
   </StrictMode>,

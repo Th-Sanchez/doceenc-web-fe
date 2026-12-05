@@ -19,6 +19,7 @@ import { toInputText } from "@/lib/decimal";
 import { applyServerError, type ServerErrorMapping } from "@/lib/form-errors";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import { toSimulationBody } from "../payload";
 import { useRecipeSimulation } from "../queries";
@@ -113,11 +114,12 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
     watch,
     setError,
     clearErrors,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<CreateRecipeFormInput, unknown, CreateRecipeFormValues>({
     resolver: zodResolver(createSchema),
     defaultValues: recipe ? toDefaults(recipe) : EMPTY,
   });
+  useUnsavedChanges(isDirty && !pending);
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
 
   const unit = watch("yieldUnit");
@@ -176,39 +178,12 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
       <h1 className="hidden font-display text-2xl font-bold lg:block">{recipe ? t.editTitle : t.newTitle}</h1>
 
       {!isDesktop && (
-        <>
-          <nav aria-label={t.stepsLabel} className="flex items-center gap-1 overflow-x-auto rounded-xl bg-muted p-1">
-            <span
-              aria-current={!recipe ? "step" : undefined}
-              aria-disabled={recipe ? "true" : undefined}
-              className={cn(
-                "shrink-0 rounded-lg px-2.5 py-2 text-[10px] font-medium",
-                !recipe ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground",
-              )}
-            >
-              1. {t.newTitle}
-            </span>
-            <span
-              aria-current={recipe ? "step" : undefined}
-              aria-disabled={!recipe ? "true" : undefined}
-              className={cn(
-                "shrink-0 rounded-lg px-2.5 py-2 text-[10px] font-medium",
-                recipe ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground",
-              )}
-            >
-              2. {t.editTitle}
-            </span>
-            <span aria-disabled="true" className="shrink-0 rounded-lg px-2.5 py-2 text-[10px] font-medium text-muted-foreground">
-              {t.addIngredientsStep}
-            </span>
-          </nav>
-          <div className="flex items-center justify-between">
-            <h1 className="font-display text-lg font-bold">{t.chapterTitle(recipe ? t.editTitle : t.newTitle)}</h1>
-            <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-[10px] font-semibold text-primary">
-              {recipe ? t.editing : t.creation}
-            </span>
-          </div>
-        </>
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-lg font-bold">{t.basicsTitle}</h2>
+          <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-[10px] font-semibold text-primary">
+            {recipe ? t.editing : t.creation}
+          </span>
+        </div>
       )}
 
       <form onSubmit={submit} noValidate className="flex flex-col gap-3 sm:gap-5">

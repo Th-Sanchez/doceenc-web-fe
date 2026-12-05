@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
 import { api } from "@/api/client";
-import type { OrderPaymentStatus, OrderStatus, OrderSummary } from "@/api/types";
+import type { OrderStatus, OrderSummary } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -16,7 +16,7 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { unwrap } from "@/api/unwrap";
 import { OrderPaymentBadge, OrderStatusBadge } from "../components/OrderStatusBadge";
 import { orderKeys, type OrderListParams } from "../queries";
-import { parseOrderListShortcut } from "../listFilters";
+import { parseOrderListShortcut, toPaymentStatusQuery, type OrderPaymentFilter } from "../listFilters";
 
 const t = messages.orders;
 const pageSize = 20;
@@ -29,7 +29,6 @@ const tabs: { value: OrderStatus | "ALL"; label: string }[] = [
   { value: "CANCELLED", label: t.tabs.cancelled },
 ];
 
-const paymentStatuses: OrderPaymentStatus[] = ["UNPAID", "PARTIAL", "PAID"];
 const fulfillmentTypes = ["PICKUP", "DELIVERY"] as const;
 
 type UrlFilterKey = "activeTab" | "search" | "customerId" | "paymentStatus" | "fulfillmentType" | "deliveryFrom" | "deliveryTo" | "page";
@@ -42,13 +41,12 @@ function parseNonNegativeInt(raw: string | null): number {
 
 function readOrdersView(searchParams: URLSearchParams) {
   const shortcut = parseOrderListShortcut(searchParams);
-  const rawPayment = searchParams.get("paymentStatus");
   const rawFulfillment = searchParams.get("fulfillmentType");
   return {
     activeTab: (shortcut.status ?? "ALL") as OrderStatus | "ALL",
     search: searchParams.get("q") ?? "",
     customerId: searchParams.get("customerId") ?? "",
-    paymentStatus: paymentStatuses.find((candidate) => candidate === rawPayment) ?? "",
+    paymentStatus: (shortcut.paymentStatus ?? "") as OrderPaymentFilter | "",
     fulfillmentType: fulfillmentTypes.find((candidate) => candidate === rawFulfillment) ?? "",
     deliveryFrom: shortcut.deliveryFrom ?? "",
     deliveryTo: shortcut.deliveryTo ?? "",
@@ -121,15 +119,18 @@ export function OrdersPage() {
     if (key !== "page") setMobilePagination({ key: `${next.activeTab}|${next.customerId}|${next.paymentStatus}|${next.deliveryFrom}|${next.deliveryTo}`, page: 0 });
   };
 
-  const filters = useMemo<OrderListParams>(() => ({
-    ...(activeTab === "ALL" ? {} : { status: [activeTab] }),
-    ...(customerId ? { customerId } : {}),
-    ...(paymentStatus ? { paymentStatus: [paymentStatus as OrderPaymentStatus] } : {}),
-    ...(deliveryFrom ? { deliveryFrom } : {}),
-    ...(deliveryTo ? { deliveryTo } : {}),
-    page: isDesktop ? page : 0,
-    size: pageSize,
-  }), [activeTab, customerId, deliveryFrom, deliveryTo, isDesktop, page, paymentStatus]);
+  const filters = useMemo<OrderListParams>(() => {
+    const paymentFilter = toPaymentStatusQuery(paymentStatus);
+    return {
+      ...(activeTab === "ALL" ? {} : { status: [activeTab] }),
+      ...(customerId ? { customerId } : {}),
+      ...(paymentFilter ? { paymentStatus: paymentFilter } : {}),
+      ...(deliveryFrom ? { deliveryFrom } : {}),
+      ...(deliveryTo ? { deliveryTo } : {}),
+      page: isDesktop ? page : 0,
+      size: pageSize,
+    };
+  }, [activeTab, customerId, deliveryFrom, deliveryTo, isDesktop, page, paymentStatus]);
 
   const pageNumbers = isDesktop ? [page] : Array.from({ length: mobilePage + 1 }, (_, index) => index);
   const orderQueries = pageNumbers.map((pageNumber) => ({
@@ -226,8 +227,9 @@ export function OrdersPage() {
               <option key={customer.id} value={customer.id}>{customer.name}{customer.active ? "" : " · Arquivado"}</option>
             ))}
           </Select>
-          <Select aria-label={t.filters.payment} value={paymentStatus} onChange={(event) => setFilter("paymentStatus", event.currentTarget.value)} className="rounded-lg bg-card text-sm">
+          <Select aria-label={t.filters.payment} value={paymentStatus} onChange={(event) => setFilter("paymentStatus", event.currentTarget.value as OrderPaymentFilter | "")} className="rounded-lg bg-card text-sm">
             <option value="">{t.filters.allPayments}</option>
+            <option value="OPEN">{t.filters.openBalance}</option>
             <option value="UNPAID">{t.paymentStatus.UNPAID}</option>
             <option value="PARTIAL">{t.paymentStatus.PARTIAL}</option>
             <option value="PAID">{t.paymentStatus.PAID}</option>
@@ -276,8 +278,19 @@ export function OrdersPage() {
               </thead>
               <tbody className="divide-y">
                 {filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-[#fdfaf8]">
-                    <td className="px-4 py-4 font-semibold text-primary">#{order.orderNumber}</td>
+                  <tr
+                    key={order.id}
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest("a, button, [role='menuitem']")) return;
+                      navigate(`/orders/${order.id}`);
+                    }}
+                    className="cursor-pointer hover:bg-[#fdfaf8]"
+                  >
+                    <td className="px-4 py-4 font-semibold text-primary">
+                      <Link to={`/orders/${order.id}`} className="hover:underline">
+                        #{order.orderNumber}
+                      </Link>
+                    </td>
                     <td className="px-4 py-4">{order.customer.name}<span className="block text-xs text-muted-foreground">{order.customer.storeName ?? (order.customer.type === "WHOLESALE" ? "Lojista" : "Varejo")}</span></td>
                     <td className="px-4 py-4">{t.fulfillment[order.fulfillmentType]}</td>
                     <td className="px-4 py-4">{orderDate(order.deliveryDate)}</td>

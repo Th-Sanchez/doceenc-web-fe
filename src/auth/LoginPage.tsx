@@ -220,9 +220,6 @@ export function LoginPage() {
                   <Label htmlFor="password" className="text-sm font-semibold leading-5 text-[#1b1c1a]">
                     {messages.login.password}
                   </Label>
-                  <span className="text-[11px] font-bold leading-[14px] text-[#802740]">
-                    {messages.login.forgotPassword}
-                  </span>
                 </div>
                 <div className="relative flex w-full items-center">
                   <Input
@@ -253,15 +250,7 @@ export function LoginPage() {
                 )}
               </div>
 
-              <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-2 pt-1">
-                <Label htmlFor="remember" className="flex cursor-pointer items-center gap-2.5 text-xs leading-4 text-[#554245]">
-                  <input
-                    id="remember"
-                    type="checkbox"
-                    className="size-4 accent-[#802740]"
-                  />
-                  {messages.login.rememberMe}
-                </Label>
+              <div className="flex w-full items-center justify-end pb-2 pt-1">
                 <span className="flex items-center gap-1 rounded-full bg-[#efeeeb] px-2.5 py-1 text-[11px] leading-4 text-[#554245]">
                   <img src={secureIcon} alt="" />
                   {messages.login.secureEnvironment}

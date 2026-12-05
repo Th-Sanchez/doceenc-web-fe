@@ -21,6 +21,7 @@ import { toInputText } from "@/lib/decimal";
 import { applyServerError, type ServerErrorMapping } from "@/lib/form-errors";
 import { formatBatchUnits, formatDuration, formatMoney, formatQuantity } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import { toSimulationBody } from "../payload";
 import { useProductSimulation } from "../queries";
@@ -107,11 +108,12 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
     setValue,
     setError,
     clearErrors,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ProductFormInput, unknown, ProductFormValues>({
     resolver: zodResolver(productSchema),
     defaultValues: product ? toDefaults(product) : EMPTY,
   });
+  useUnsavedChanges(isDirty && !pending);
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
 
   const name = watch("name") ?? "";

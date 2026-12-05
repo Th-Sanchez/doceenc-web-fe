@@ -81,8 +81,6 @@ describe("new recipe", () => {
     const user = userEvent.setup();
     renderApp("/recipes/new");
 
-    expect(await screen.findByRole("navigation", { name: t.stepsLabel })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: t.chapterTitle(t.newTitle) })).toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: t.save }));
 
     expect(await screen.findByText(messages.validation.categoryRequired)).toBeInTheDocument();

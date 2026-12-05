@@ -13,6 +13,8 @@ import type {
   OrderPaymentStatus,
 } from "@/api/types";
 import { unwrap } from "@/api/unwrap";
+import { messages } from "@/i18n/messages";
+import { toast } from "@/lib/toast";
 
 export interface OrderListParams {
   status?: OrderStatus[];
@@ -57,11 +59,15 @@ export function useOrderSimulation(input: OrderSimulationInput | null) {
   });
 }
 
-function useOrderMutation<TVariables>(request: (variables: TVariables) => Promise<Order>) {
+function useOrderMutation<TVariables>(
+  request: (variables: TVariables) => Promise<Order>,
+  successMessage: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,
     onSuccess: (order) => {
+      toast.success(successMessage);
       queryClient.setQueryData(orderKeys.detail(order.id), order);
       return queryClient.invalidateQueries({
         queryKey: orderKeys.all,
@@ -72,34 +78,47 @@ function useOrderMutation<TVariables>(request: (variables: TVariables) => Promis
 }
 
 export const useCreateOrder = () =>
-  useOrderMutation((body: OrderInput) => unwrap(api.POST("/api/v1/orders", { body })));
+  useOrderMutation((body: OrderInput) => unwrap(api.POST("/api/v1/orders", { body })), messages.toast.orderCreated);
 
 export const useUpdateOrder = () =>
-  useOrderMutation(({ id, ...body }: { id: string } & OrderInput) =>
-    unwrap(api.PUT("/api/v1/orders/{id}", { params: { path: { id } }, body })),
+  useOrderMutation(
+    ({ id, ...body }: { id: string } & OrderInput) =>
+      unwrap(api.PUT("/api/v1/orders/{id}", { params: { path: { id } }, body })),
+    messages.toast.orderUpdated,
   );
 
 export const useConfirmOrder = () =>
-  useOrderMutation(({ id, body }: { id: string; body: OrderConfirmationInput }) =>
-    unwrap(api.POST("/api/v1/orders/{id}/confirm", { params: { path: { id } }, body })),
+  useOrderMutation(
+    ({ id, body }: { id: string; body: OrderConfirmationInput }) =>
+      unwrap(api.POST("/api/v1/orders/{id}/confirm", { params: { path: { id } }, body })),
+    messages.toast.orderConfirmed,
   );
 
 export const useCancelOrder = () =>
-  useOrderMutation(({ id, body }: { id: string; body: OrderCancellationInput }) =>
-    unwrap(api.POST("/api/v1/orders/{id}/cancel", { params: { path: { id } }, body })),
+  useOrderMutation(
+    ({ id, body }: { id: string; body: OrderCancellationInput }) =>
+      unwrap(api.POST("/api/v1/orders/{id}/cancel", { params: { path: { id } }, body })),
+    messages.toast.orderCancelled,
   );
 
 export const useDeliverOrder = () =>
-  useOrderMutation((id: string) => unwrap(api.POST("/api/v1/orders/{id}/deliver", { params: { path: { id } } })));
+  useOrderMutation(
+    (id: string) => unwrap(api.POST("/api/v1/orders/{id}/deliver", { params: { path: { id } } })),
+    messages.toast.orderDelivered,
+  );
 
 export const useRegisterOrderPayment = () =>
-  useOrderMutation(({ id, body }: { id: string; body: OrderPaymentInput }) =>
-    unwrap(api.POST("/api/v1/orders/{id}/payments", { params: { path: { id } }, body })),
+  useOrderMutation(
+    ({ id, body }: { id: string; body: OrderPaymentInput }) =>
+      unwrap(api.POST("/api/v1/orders/{id}/payments", { params: { path: { id } }, body })),
+    messages.toast.paymentRegistered,
   );
 
 export const useVoidOrderPayment = () =>
-  useOrderMutation(({ id, paymentId }: { id: string; paymentId: string }) =>
-    unwrap(api.POST("/api/v1/orders/{id}/payments/{paymentId}/void", { params: { path: { id, paymentId } } })),
+  useOrderMutation(
+    ({ id, paymentId }: { id: string; paymentId: string }) =>
+      unwrap(api.POST("/api/v1/orders/{id}/payments/{paymentId}/void", { params: { path: { id, paymentId } } })),
+    messages.toast.paymentVoided,
   );
 
 export type OrderPageResponse = OrderPage;

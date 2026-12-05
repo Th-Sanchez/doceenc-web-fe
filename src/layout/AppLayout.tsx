@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { ArrowLeft, BookOpen, ClipboardList, Home, LogOut, Package, Settings, Tag, Users } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import logoIcon from "@/assets/login-logo.svg";
@@ -88,6 +88,11 @@ export function AppLayout() {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const meta = routeMetaFor(location.pathname);
   const isFormRoute = meta?.form !== undefined;
+
+  useEffect(() => {
+    const pageTitle = meta?.form?.title ?? meta?.section;
+    document.title = pageTitle ? `${pageTitle} · ${messages.appName}` : messages.appName;
+  }, [meta]);
 
   const onLogout = () => {
     logout.mutate(undefined, { onSettled: () => navigate("/login", { replace: true }) });
@@ -212,7 +217,7 @@ export function AppLayout() {
       {!isDesktop && !isFormRoute && (
         <nav
           aria-label={messages.nav.main}
-          className="fixed inset-x-0 bottom-0 z-10 flex border-t bg-card px-2 py-2"
+          className="fixed inset-x-0 bottom-0 z-10 flex border-t bg-card px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
         >
           {defaultMobileItems.map((item) => {
             const Icon = item.icon;

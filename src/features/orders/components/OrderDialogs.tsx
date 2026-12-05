@@ -5,9 +5,9 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { messageForError, messages } from "@/i18n/messages";
-import { parseDecimal } from "@/lib/decimal";
+import { parseDecimal, toInputText } from "@/lib/decimal";
 import { formatMoney, toIsoDate } from "@/lib/format";
-import { useCancelOrder, useConfirmOrder, useRegisterOrderPayment, useVoidOrderPayment } from "../queries";
+import { useCancelOrder, useConfirmOrder, useDeliverOrder, useRegisterOrderPayment, useVoidOrderPayment } from "../queries";
 
 const t = messages.orders;
 const methods: OrderPaymentMethod[] = ["PIX", "CASH", "CARD"];
@@ -73,40 +73,49 @@ export function ConfirmOrderDialog({ order, open, onOpenChange }: { order: Order
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <div>
-          <DialogTitle>{t.confirm.title}</DialogTitle>
-          <DialogDescription className="mt-1">{t.confirm.description}</DialogDescription>
-        </div>
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input type="checkbox" checked={includePayment} onChange={(event) => setIncludePayment(event.currentTarget.checked)} className="size-4 accent-primary" />
-          {t.confirm.initialPayment}
-        </label>
-        {includePayment && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1.5 text-sm sm:col-span-2">
-              {t.confirm.amount}
-              <Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
-            </label>
-            <label className="grid gap-1.5 text-sm">
-              {t.confirm.method}
-              <PaymentMethodSelect label={t.confirm.method} value={method} onChange={setMethod} />
-            </label>
-            <label className="grid gap-1.5 text-sm">
-              {t.confirm.paidOn}
-              <Input type="date" value={paidOn} onChange={(event) => setPaidOn(event.currentTarget.value)} />
-            </label>
-            <label className="grid gap-1.5 text-sm sm:col-span-2">
-              {t.confirm.notes}
-              <Input value={notes} onChange={(event) => setNotes(event.currentTarget.value)} />
-            </label>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+          noValidate
+          className="flex flex-col gap-4"
+        >
+          <div>
+            <DialogTitle>{t.confirm.title}</DialogTitle>
+            <DialogDescription className="mt-1">{t.confirm.description}</DialogDescription>
           </div>
-        )}
-        {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
-        {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
-        <DialogFooter>
-          <DialogClose asChild><Button variant="outline">{t.confirm.cancel}</Button></DialogClose>
-          <Button onClick={submit} disabled={mutation.isPending}>{mutation.isPending ? t.confirm.confirming : t.confirm.confirm}</Button>
-        </DialogFooter>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={includePayment} onChange={(event) => setIncludePayment(event.currentTarget.checked)} className="size-4 accent-primary" />
+            {t.confirm.initialPayment}
+          </label>
+          {includePayment && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-sm sm:col-span-2">
+                {t.confirm.amount}
+                <Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
+              </label>
+              <label className="grid gap-1.5 text-sm">
+                {t.confirm.method}
+                <PaymentMethodSelect label={t.confirm.method} value={method} onChange={setMethod} />
+              </label>
+              <label className="grid gap-1.5 text-sm">
+                {t.confirm.paidOn}
+                <Input type="date" value={paidOn} onChange={(event) => setPaidOn(event.currentTarget.value)} />
+              </label>
+              <label className="grid gap-1.5 text-sm sm:col-span-2">
+                {t.confirm.notes}
+                <Input value={notes} onChange={(event) => setNotes(event.currentTarget.value)} />
+              </label>
+            </div>
+          )}
+          {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
+          {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
+          <DialogFooter>
+            <DialogClose asChild><Button type="button" variant="outline">{t.confirm.cancel}</Button></DialogClose>
+            <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? t.confirm.confirming : t.confirm.confirm}</Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -154,35 +163,59 @@ export function RecordPaymentDialog({ order, open, onOpenChange }: { order: Orde
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <div>
-          <DialogTitle>{t.payment.title}</DialogTitle>
-          <DialogDescription className="mt-1">{t.payment.description}</DialogDescription>
-        </div>
-        <p className="rounded-lg bg-[#fbf8f6] p-3 text-sm text-muted-foreground">{t.payment.remaining(formatMoney(balance))}</p>
-        <label className="grid gap-1.5 text-sm">
-          {t.payment.amount}
-          <Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
-        </label>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+          noValidate
+          className="flex flex-col gap-4"
+        >
+          <div>
+            <DialogTitle>{t.payment.title}</DialogTitle>
+            <DialogDescription className="mt-1">{t.payment.description}</DialogDescription>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#fbf8f6] p-3 text-sm text-muted-foreground">
+            <span>{t.payment.remaining(formatMoney(balance))}</span>
+            {balance > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setAmount(toInputText(balance, 2));
+                  setValidationError(null);
+                }}
+              >
+                {t.payment.fillBalance(formatMoney(balance))}
+              </Button>
+            )}
+          </div>
           <label className="grid gap-1.5 text-sm">
-            {t.payment.method}
-            <PaymentMethodSelect label={t.payment.method} value={method} onChange={setMethod} />
+            {t.payment.amount}
+            <Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
           </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1.5 text-sm">
+              {t.payment.method}
+              <PaymentMethodSelect label={t.payment.method} value={method} onChange={setMethod} />
+            </label>
+            <label className="grid gap-1.5 text-sm">
+              {t.payment.paidOn}
+              <Input type="date" value={paidOn} onChange={(event) => setPaidOn(event.currentTarget.value)} />
+            </label>
+          </div>
           <label className="grid gap-1.5 text-sm">
-            {t.payment.paidOn}
-            <Input type="date" value={paidOn} onChange={(event) => setPaidOn(event.currentTarget.value)} />
+            {t.payment.notes}
+            <Input value={notes} onChange={(event) => setNotes(event.currentTarget.value)} />
           </label>
-        </div>
-        <label className="grid gap-1.5 text-sm">
-          {t.payment.notes}
-          <Input value={notes} onChange={(event) => setNotes(event.currentTarget.value)} />
-        </label>
-        {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
-        {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
-        <DialogFooter>
-          <DialogClose asChild><Button variant="outline">{t.payment.cancel}</Button></DialogClose>
-          <Button onClick={submit} disabled={mutation.isPending || balance <= 0}>{mutation.isPending ? t.payment.submitting : t.payment.submit}</Button>
-        </DialogFooter>
+          {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
+          {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
+          <DialogFooter>
+            <DialogClose asChild><Button type="button" variant="outline">{t.payment.cancel}</Button></DialogClose>
+            <Button type="submit" disabled={mutation.isPending || balance <= 0}>{mutation.isPending ? t.payment.submitting : t.payment.submit}</Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -225,6 +258,34 @@ export function CancelOrderDialog({ order, open, onOpenChange }: { order: Order;
             { onSuccess: () => handleOpenChange(false) },
           )} disabled={mutation.isPending}>
             {mutation.isPending ? t.cancelOrder.cancelling : t.cancelOrder.confirm}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function DeliverOrderDialog({ order, open, onOpenChange }: { order: Order; open: boolean; onOpenChange: (open: boolean) => void }) {
+  const mutation = useDeliverOrder();
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) mutation.reset();
+    onOpenChange(nextOpen);
+  };
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent>
+        <div>
+          <DialogTitle>{t.deliver.title}</DialogTitle>
+          <DialogDescription className="mt-1">{t.deliver.description}</DialogDescription>
+        </div>
+        {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
+        <DialogFooter>
+          <DialogClose asChild><Button variant="outline">{t.deliver.cancel}</Button></DialogClose>
+          <Button
+            disabled={mutation.isPending}
+            onClick={() => mutation.mutate(order.id, { onSuccess: () => handleOpenChange(false) })}
+          >
+            {mutation.isPending ? t.deliver.delivering : t.deliver.confirm}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -2,6 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { api } from "@/api/client";
 import type { CreateProductInput, Product, SimulateProductInput, UpdateProductInput } from "@/api/types";
 import { unwrap } from "@/api/unwrap";
+import { messages } from "@/i18n/messages";
+import { toast } from "@/lib/toast";
 
 export const productKeys = {
   all: ["products"] as const,
@@ -50,11 +52,15 @@ export function useProductSimulation(input: SimulateProductInput | null) {
 }
 
 /** Every write returns the product: it goes straight into the detail cache and the list is refreshed. */
-function useProductMutation<TVariables>(request: (variables: TVariables) => Promise<Product>) {
+function useProductMutation<TVariables>(
+  request: (variables: TVariables) => Promise<Product>,
+  successMessage: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,
     onSuccess: (product) => {
+      toast.success(successMessage);
       queryClient.setQueryData(productKeys.detail(product.id), product);
       return queryClient.invalidateQueries({ queryKey: productKeys.list() });
     },
@@ -62,19 +68,23 @@ function useProductMutation<TVariables>(request: (variables: TVariables) => Prom
 }
 
 export const useCreateProduct = () =>
-  useProductMutation((body: CreateProductInput) => unwrap(api.POST("/api/v1/products", { body })));
+  useProductMutation((body: CreateProductInput) => unwrap(api.POST("/api/v1/products", { body })), messages.toast.productCreated);
 
 export const useUpdateProduct = () =>
-  useProductMutation(({ id, ...body }: { id: string } & UpdateProductInput) =>
-    unwrap(api.PUT("/api/v1/products/{id}", { params: { path: { id } }, body })),
+  useProductMutation(
+    ({ id, ...body }: { id: string } & UpdateProductInput) =>
+      unwrap(api.PUT("/api/v1/products/{id}", { params: { path: { id } }, body })),
+    messages.toast.productUpdated,
   );
 
 export const useArchiveProduct = () =>
-  useProductMutation((id: string) =>
-    unwrap(api.POST("/api/v1/products/{id}/archive", { params: { path: { id } } })),
+  useProductMutation(
+    (id: string) => unwrap(api.POST("/api/v1/products/{id}/archive", { params: { path: { id } } })),
+    messages.toast.productArchived,
   );
 
 export const useRestoreProduct = () =>
-  useProductMutation((id: string) =>
-    unwrap(api.POST("/api/v1/products/{id}/restore", { params: { path: { id } } })),
+  useProductMutation(
+    (id: string) => unwrap(api.POST("/api/v1/products/{id}/restore", { params: { path: { id } } })),
+    messages.toast.productRestored,
   );

@@ -2,6 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { api } from "@/api/client";
 import type { CreateRecipeInput, Recipe, SimulateRecipeInput, UpdateRecipeInput } from "@/api/types";
 import { unwrap } from "@/api/unwrap";
+import { messages } from "@/i18n/messages";
+import { toast } from "@/lib/toast";
 
 export const recipeKeys = {
   all: ["recipes"] as const,
@@ -49,11 +51,15 @@ export function useRecipeSimulation(input: SimulateRecipeInput | null) {
 }
 
 /** Every write returns the recipe: it goes straight into the detail cache and the list is refreshed. */
-function useRecipeMutation<TVariables>(request: (variables: TVariables) => Promise<Recipe>) {
+function useRecipeMutation<TVariables>(
+  request: (variables: TVariables) => Promise<Recipe>,
+  successMessage: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,
     onSuccess: (recipe) => {
+      toast.success(successMessage);
       queryClient.setQueryData(recipeKeys.detail(recipe.id), recipe);
       return queryClient.invalidateQueries({ queryKey: recipeKeys.list() });
     },
@@ -61,19 +67,23 @@ function useRecipeMutation<TVariables>(request: (variables: TVariables) => Promi
 }
 
 export const useCreateRecipe = () =>
-  useRecipeMutation((body: CreateRecipeInput) => unwrap(api.POST("/api/v1/recipes", { body })));
+  useRecipeMutation((body: CreateRecipeInput) => unwrap(api.POST("/api/v1/recipes", { body })), messages.toast.recipeCreated);
 
 export const useUpdateRecipe = () =>
-  useRecipeMutation(({ id, ...body }: { id: string } & UpdateRecipeInput) =>
-    unwrap(api.PUT("/api/v1/recipes/{id}", { params: { path: { id } }, body })),
+  useRecipeMutation(
+    ({ id, ...body }: { id: string } & UpdateRecipeInput) =>
+      unwrap(api.PUT("/api/v1/recipes/{id}", { params: { path: { id } }, body })),
+    messages.toast.recipeUpdated,
   );
 
 export const useArchiveRecipe = () =>
-  useRecipeMutation((id: string) =>
-    unwrap(api.POST("/api/v1/recipes/{id}/archive", { params: { path: { id } } })),
+  useRecipeMutation(
+    (id: string) => unwrap(api.POST("/api/v1/recipes/{id}/archive", { params: { path: { id } } })),
+    messages.toast.recipeArchived,
   );
 
 export const useRestoreRecipe = () =>
-  useRecipeMutation((id: string) =>
-    unwrap(api.POST("/api/v1/recipes/{id}/restore", { params: { path: { id } } })),
+  useRecipeMutation(
+    (id: string) => unwrap(api.POST("/api/v1/recipes/{id}/restore", { params: { path: { id } } })),
+    messages.toast.recipeRestored,
   );
