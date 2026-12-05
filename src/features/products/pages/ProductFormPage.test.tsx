@@ -11,6 +11,7 @@ import {
   mockProducts,
   mockProductSimulation,
   noPriceFixture,
+  productCostFixture,
   productFixture,
   productSimulationFixture,
 } from "@/test/product";
@@ -49,6 +50,7 @@ const nameInput = () => screen.getByLabelText(t.name, { exact: false });
 /** The app shows a loading screen until the session answers: wait for the form before touching it. */
 const findNameInput = () => screen.findByLabelText(t.name, { exact: false });
 const quantityInput = () => screen.getByLabelText(t.quantity, { exact: false });
+const batchQuantityInput = () => screen.getByLabelText(t.quantityByBatch, { exact: false });
 const retailPanel = () => within(screen.getByRole("region", { name: t.channel.retailTitle }));
 const wholesalePanel = () => within(screen.getByRole("region", { name: t.channel.wholesaleTitle }));
 const priceInput = (panel: ReturnType<typeof within>) => panel.getByLabelText(t.channel.price, { exact: false });
@@ -80,10 +82,82 @@ describe("new product", () => {
     await chooseRecipe(user);
     await user.type(quantityInput(), "1");
 
-    await waitFor(() => expect(calls.at(-1)).toEqual({ recipeId: "rec-1", recipeQuantity: 1, items: [] }));
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({ recipeId: "rec-1", recipeQuantity: 1, recipeQuantityMode: "YIELD_UNIT", items: [] }),
+    );
     const summary = within(await screen.findByRole("region", { name: t.summary.title }));
     expect(await summary.findByText(/R\$\s7,50/)).toBeInTheDocument();
     expect(summary.getByText(/R\$\s0,70/)).toBeInTheDocument();
+  });
+
+  it("displays recipe-derived labor breakdown and supports switching to BATCH mode", async () => {
+    mockSession(USER_EMAIL);
+    mockRecipes([
+      recipeSummaryFixture({
+        id: "rec-1",
+        name: "Bolo de pote",
+        yieldQuantity: 12,
+        yieldUnit: "UNIT",
+        prepTimeMinutes: 30,
+        costPerYieldUnit: 1.9992,
+      }),
+    ]);
+    mockCatalog(catalogIngredient());
+    const calls = mockProductSimulation((body) =>
+      productSimulationFixture({
+        recipe: {
+          id: "rec-1",
+          name: "Bolo de pote",
+          active: true,
+          yieldQuantity: 12,
+          yieldUnit: "UNIT",
+          prepTimeMinutes: 30,
+          costPerYieldUnit: 1.9992,
+        },
+        recipeQuantityMode: body.recipeQuantityMode ?? "YIELD_UNIT",
+        cost: productCostFixture({
+          recipeCost: body.recipeQuantityMode === "BATCH" ? 23.99 : 19.99,
+          extrasCost: 0,
+          laborCost: body.recipeQuantityMode === "BATCH" ? 10 : 8.33,
+          batchLaborCost: 10,
+          hourlyLaborRate: 20,
+          batchYieldUnits: body.recipeQuantityMode === "BATCH" ? 1 : 1.2,
+          totalCost: body.recipeQuantityMode === "BATCH" ? 33.99 : 28.32,
+        }),
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/products/new");
+
+    await chooseRecipe(user);
+    await user.type(quantityInput(), "10");
+
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({
+        recipeId: "rec-1",
+        recipeQuantity: 10,
+        recipeQuantityMode: "YIELD_UNIT",
+        items: [],
+      }),
+    );
+    const summary = within(await screen.findByRole("region", { name: t.summary.title }));
+    expect(await summary.findByText(/30 min × R\$\s20,00\/h = R\$\s10,00 ÷ 1,2 un/)).toBeInTheDocument();
+    expect(summary.getByText(/R\$\s28,32/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: t.quantityModes.BATCH }));
+    await user.clear(batchQuantityInput());
+    await user.type(batchQuantityInput(), "1");
+
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({
+        recipeId: "rec-1",
+        recipeQuantity: 1,
+        recipeQuantityMode: "BATCH",
+        items: [],
+      }),
+    );
+    expect(await summary.findByText(/30 min × R\$\s20,00\/h = R\$\s10,00 \(1 receita\)/)).toBeInTheDocument();
+    expect(summary.getByText(/R\$\s33,99/)).toBeInTheDocument();
   });
 
   it("shows the margin, the status and the suggested price of a channel, and applies the suggestion", async () => {
@@ -164,6 +238,7 @@ describe("new product", () => {
       expect(calls.at(-1)).toEqual({
         recipeId: "rec-1",
         recipeQuantity: 1,
+        recipeQuantityMode: "YIELD_UNIT",
         items: [{ ingredientId: "ing-pote", quantity: 1 }],
       }),
     );
@@ -229,7 +304,14 @@ describe("new product", () => {
     await user.click(screen.getByRole("button", { name: t.save }));
 
     await waitFor(() =>
-      expect(body).toEqual({ name: "Bolo de pote Ninho", recipeId: "rec-1", recipeQuantity: 1, retailPrice: 11, items: [] }),
+      expect(body).toEqual({
+        name: "Bolo de pote Ninho",
+        recipeId: "rec-1",
+        recipeQuantity: 1,
+        recipeQuantityMode: "YIELD_UNIT",
+        retailPrice: 11,
+        items: [],
+      }),
     );
     expect(await screen.findByText(messages.products.empty.title)).toBeInTheDocument();
   });
@@ -318,6 +400,7 @@ describe("edit product", () => {
         name: "Bolo de pote",
         recipeId: "rec-1",
         recipeQuantity: 1,
+        recipeQuantityMode: "YIELD_UNIT",
         items: [{ ingredientId: "ing-pote", quantity: 1 }],
       }),
     );

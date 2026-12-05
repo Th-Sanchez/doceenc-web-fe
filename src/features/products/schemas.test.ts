@@ -9,6 +9,7 @@ const valid = {
   name: "Bolo de pote",
   recipeId: "recipe-1",
   recipeQuantity: "1",
+  recipeQuantityMode: "YIELD_UNIT" as const,
   retailPrice: "11,00",
   wholesalePrice: "",
   items: [{ ingredientId: "ing-1", quantity: "1" }],
@@ -28,10 +29,18 @@ describe("productSchema", () => {
       name: "Bolo de pote",
       recipeId: "recipe-1",
       recipeQuantity: 1,
+      recipeQuantityMode: "YIELD_UNIT",
       retailPrice: 11,
       wholesalePrice: null,
       items: [{ ingredientId: "ing-1", quantity: 1 }],
     });
+  });
+
+  it("accepts BATCH mode for whole or fractional recipes", () => {
+    const result = productSchema.safeParse({ ...valid, recipeQuantity: "0,5", recipeQuantityMode: "BATCH" });
+    expect(result.success).toBe(true);
+    expect(result.data?.recipeQuantity).toBe(0.5);
+    expect(result.data?.recipeQuantityMode).toBe("BATCH");
   });
 
   it("accepts a product without extra items and without any price", () => {

@@ -15,6 +15,7 @@ export type SimulateRecipeInput = components["schemas"]["SimulateRecipeRequest"]
 export type RecipeSimulation = components["schemas"]["RecipeSimulationResponse"];
 export type Product = components["schemas"]["ProductDetailResponse"];
 export type ProductSummary = components["schemas"]["ProductSummaryResponse"];
+export type RecipeQuantityMode = Product["recipeQuantityMode"];
 export type CreateProductInput = components["schemas"]["CreateProductRequest"];
 export type UpdateProductInput = components["schemas"]["UpdateProductRequest"];
 export type SimulateProductInput = components["schemas"]["SimulateProductRequest"];

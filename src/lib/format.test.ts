@@ -1,7 +1,7 @@
 // src/lib/format.test.ts
 import { describe, expect, it } from "vitest";
 import {
-  formatDate, formatLastPurchase, formatMoney, formatQuantity, formatUnitCost,
+  formatBatchUnits, formatDate, formatDuration, formatLastPurchase, formatMoney, formatQuantity, formatUnitCost,
   formatVariation, toIsoDate, variationTrend,
 } from "./format";
 
@@ -32,6 +32,14 @@ describe("number formatting", () => {
     expect(variationTrend(0.05)).toBe("up");
     expect(variationTrend(-0.05)).toBe("down");
     expect(variationTrend(0)).toBe("flat");
+  });
+
+  it("formats labor durations and batch yield units", () => {
+    expect(formatDuration(240)).toBe("4h");
+    expect(formatDuration(90)).toBe("1h 30min");
+    expect(formatDuration(45)).toBe("45 min");
+    expect(formatBatchUnits(40)).toBe("40");
+    expect(formatBatchUnits(16.6667)).toBe("16,67");
   });
 });
 

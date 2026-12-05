@@ -185,7 +185,7 @@ describe("edit recipe", () => {
     expect(await screen.findByLabelText(t.name)).toHaveValue("Brigadeiro");
     expect(screen.getByLabelText(t.yield)).toHaveValue("40");
     expect(screen.getByLabelText(t.prep)).toHaveValue("45");
-    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: t.yieldUnit })).not.toBeInTheDocument();
     expect(screen.getByText(t.yieldUnitLocked)).toBeInTheDocument();
     // the options arrive after the form mounted: the select must still show the recipe's category
     await screen.findByRole("option", { name: "Doces" });

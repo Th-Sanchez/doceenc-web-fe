@@ -9,6 +9,7 @@ export function toCreateBody(values: ProductFormValues): CreateProductInput {
     name: values.name,
     recipeId: values.recipeId,
     recipeQuantity: values.recipeQuantity,
+    recipeQuantityMode: values.recipeQuantityMode,
     retailPrice: absentIfNull(values.retailPrice),
     wholesalePrice: absentIfNull(values.wholesalePrice),
     items: values.items,
@@ -23,10 +24,11 @@ export function toUpdateBody(values: ProductFormValues): UpdateProductInput {
 export function toSimulationBody(raw: SimulationFormInput): SimulateProductInput | null {
   const parsed = simulationSchema.safeParse(raw);
   if (!parsed.success) return null;
-  const { recipeId, recipeQuantity, retailPrice, wholesalePrice, items } = parsed.data;
+  const { recipeId, recipeQuantity, recipeQuantityMode, retailPrice, wholesalePrice, items } = parsed.data;
   return {
     recipeId,
     recipeQuantity,
+    recipeQuantityMode,
     retailPrice: absentIfNull(retailPrice),
     wholesalePrice: absentIfNull(wholesalePrice),
     items,

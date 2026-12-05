@@ -15,6 +15,7 @@ const variation = new Intl.NumberFormat("pt-BR", {
   signDisplay: "exceptZero",
 });
 const percent = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const batchUnits = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 export const formatMoney = (value: number) => money.format(value);
 
@@ -24,6 +25,18 @@ export const formatUnitCost = (value: number, unit: BaseUnit) =>
 
 export const formatQuantity = (value: number, unit: BaseUnit) =>
   `${quantity.format(value)} ${messages.units[unit]}`;
+
+/** "40" or "16,67": units produced per batch, rounded cleanly for display. */
+export const formatBatchUnits = (value: number) => batchUnits.format(value);
+
+/** "4h", "1h 30min", "45 min". */
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hours === 0) return `${mins} min`;
+  if (mins === 0) return `${hours}h`;
+  return `${hours}h ${mins}min`;
+}
 
 /** Variation in percent as sent by the API (20 means +20%). */
 export const formatVariation = (value: number) => `${variation.format(value)}%`;

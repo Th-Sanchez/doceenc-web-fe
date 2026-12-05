@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8080",
+      "url": "http://localhost:18080",
       "description": "Generated server url"
     }
   ],
@@ -1572,9 +1572,14 @@
           "targetMarginWholesale": {
             "type": "number",
             "minimum": 0
+          },
+          "hourlyLaborRate": {
+            "type": "number",
+            "minimum": 0
           }
         },
         "required": [
+          "hourlyLaborRate",
           "targetMarginRetail",
           "targetMarginWholesale"
         ]
@@ -1588,12 +1593,16 @@
           "targetMarginWholesale": {
             "type": "number"
           },
+          "hourlyLaborRate": {
+            "type": "number"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time"
           }
         },
         "required": [
+          "hourlyLaborRate",
           "targetMarginRetail",
           "targetMarginWholesale",
           "updatedAt"
@@ -1843,6 +1852,13 @@
             "type": "number",
             "exclusiveMinimum": 0
           },
+          "recipeQuantityMode": {
+            "type": "string",
+            "enum": [
+              "YIELD_UNIT",
+              "BATCH"
+            ]
+          },
           "retailPrice": {
             "type": "number",
             "exclusiveMinimum": 0
@@ -1923,12 +1939,28 @@
           "extrasCost": {
             "type": "number"
           },
+          "laborCost": {
+            "type": "number"
+          },
+          "batchLaborCost": {
+            "type": "number"
+          },
+          "hourlyLaborRate": {
+            "type": "number"
+          },
+          "batchYieldUnits": {
+            "type": "number"
+          },
           "totalCost": {
             "type": "number"
           }
         },
         "required": [
+          "batchLaborCost",
+          "batchYieldUnits",
           "extrasCost",
+          "hourlyLaborRate",
+          "laborCost",
           "recipeCost",
           "totalCost"
         ]
@@ -1951,6 +1983,13 @@
           },
           "recipeQuantity": {
             "type": "number"
+          },
+          "recipeQuantityMode": {
+            "type": "string",
+            "enum": [
+              "YIELD_UNIT",
+              "BATCH"
+            ]
           },
           "items": {
             "type": "array",
@@ -1990,6 +2029,7 @@
           "name",
           "recipe",
           "recipeQuantity",
+          "recipeQuantityMode",
           "retail",
           "updatedAt",
           "wholesale"
@@ -2060,6 +2100,13 @@
               "UNIT"
             ]
           },
+          "prepTimeMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
           "costPerYieldUnit": {
             "type": "number"
           }
@@ -2069,6 +2116,7 @@
           "costPerYieldUnit",
           "id",
           "name",
+          "prepTimeMinutes",
           "yieldQuantity",
           "yieldUnit"
         ]
@@ -2781,6 +2829,13 @@
             "type": "number",
             "exclusiveMinimum": 0
           },
+          "recipeQuantityMode": {
+            "type": "string",
+            "enum": [
+              "YIELD_UNIT",
+              "BATCH"
+            ]
+          },
           "retailPrice": {
             "type": "number",
             "exclusiveMinimum": 0
@@ -2814,6 +2869,13 @@
             "type": "number",
             "exclusiveMinimum": 0
           },
+          "recipeQuantityMode": {
+            "type": "string",
+            "enum": [
+              "YIELD_UNIT",
+              "BATCH"
+            ]
+          },
           "retailPrice": {
             "type": "number",
             "exclusiveMinimum": 0
@@ -2841,6 +2903,13 @@
           "recipe": {
             "$ref": "#/components/schemas/ProductRecipeResponse"
           },
+          "recipeQuantityMode": {
+            "type": "string",
+            "enum": [
+              "YIELD_UNIT",
+              "BATCH"
+            ]
+          },
           "items": {
             "type": "array",
             "items": {
@@ -2861,6 +2930,7 @@
           "cost",
           "items",
           "recipe",
+          "recipeQuantityMode",
           "retail",
           "wholesale"
         ]
@@ -3170,6 +3240,13 @@
           "recipeQuantity": {
             "type": "number"
           },
+          "recipeQuantityMode": {
+            "type": "string",
+            "enum": [
+              "YIELD_UNIT",
+              "BATCH"
+            ]
+          },
           "archivedIngredientCount": {
             "type": "integer",
             "format": "int32"
@@ -3192,6 +3269,7 @@
           "name",
           "recipe",
           "recipeQuantity",
+          "recipeQuantityMode",
           "retail",
           "wholesale"
         ]

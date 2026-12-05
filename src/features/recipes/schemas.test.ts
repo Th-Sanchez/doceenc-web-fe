@@ -61,10 +61,12 @@ describe("createSchema", () => {
     expect(failedPaths(repeated)).toContain("items");
   });
 
-  it("accepts only positive whole numbers for preparation time and shelf life", () => {
+  it("accepts only positive whole numbers for preparation time in minutes and shelf life, and converts hours", () => {
     for (const bad of ["abc", "0", "1,5", "-3", "100000"]) {
       expect(failedPaths(createSchema.safeParse({ ...valid, prepTimeMinutes: bad }))).toContain("prepTimeMinutes");
     }
+    expect(createSchema.parse({ ...valid, prepTimeMinutes: "4", prepTimeUnit: "HOURS" }).prepTimeMinutes).toBe(240);
+    expect(createSchema.parse({ ...valid, prepTimeMinutes: "1,5", prepTimeUnit: "HOURS" }).prepTimeMinutes).toBe(90);
     expect(createSchema.parse({ ...valid, shelfLifeDays: "5" }).shelfLifeDays).toBe(5);
   });
 

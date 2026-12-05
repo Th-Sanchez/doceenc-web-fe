@@ -13,9 +13,18 @@ const margin = decimalField({
   maxMessage: s.marginRange,
 });
 
+const hourlyLaborRate = decimalField({
+  min: 0,
+  max: 99_999.99,
+  decimals: 2,
+  minMessage: s.hourlyLaborRateRange,
+  maxMessage: s.hourlyLaborRateRange,
+});
+
 export const settingsSchema = z.object({
   targetMarginRetail: margin,
   targetMarginWholesale: margin,
+  hourlyLaborRate,
 });
 
 export type SettingsFormInput = z.input<typeof settingsSchema>;

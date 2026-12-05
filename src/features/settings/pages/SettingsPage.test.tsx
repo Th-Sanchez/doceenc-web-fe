@@ -12,20 +12,22 @@ const t = messages.settings;
 
 const retailInput = () => screen.getByLabelText(t.retail, { exact: false });
 const wholesaleInput = () => screen.getByLabelText(t.wholesale, { exact: false });
+const laborRateInput = () => screen.getByLabelText(t.hourlyLaborRate, { exact: false });
 
 describe("settings page", () => {
-  it("shows the current targets and keeps save disabled until something changes", async () => {
+  it("shows the current targets and hourly labor rate and keeps save disabled until something changes", async () => {
     mockSession(USER_EMAIL);
-    mockSettings(settingsFixture({ targetMarginRetail: 50, targetMarginWholesale: 35.5 }));
+    mockSettings(settingsFixture({ targetMarginRetail: 50, targetMarginWholesale: 35.5, hourlyLaborRate: 20 }));
     renderApp("/settings");
 
     await screen.findByLabelText(t.retail, { exact: false });
     expect(retailInput()).toHaveValue("50");
     expect(wholesaleInput()).toHaveValue("35,5");
+    expect(laborRateInput()).toHaveValue("20,00");
     expect(screen.getByRole("button", { name: t.save })).toBeDisabled();
   });
 
-  it("saves both targets as numbers and confirms", async () => {
+  it("saves targets and hourly labor rate as numbers and confirms", async () => {
     mockSession(USER_EMAIL);
     mockSettings();
     const calls = mockSettingsUpdate();
@@ -35,10 +37,12 @@ describe("settings page", () => {
     await screen.findByLabelText(t.retail, { exact: false });
     await user.clear(retailInput());
     await user.type(retailInput(), "42,5");
+    await user.clear(laborRateInput());
+    await user.type(laborRateInput(), "20,00");
     await user.click(screen.getByRole("button", { name: t.save }));
 
     expect(await screen.findByText(t.saved)).toBeInTheDocument();
-    expect(calls).toEqual([{ targetMarginRetail: 42.5, targetMarginWholesale: 35 }]);
+    expect(calls).toEqual([{ targetMarginRetail: 42.5, targetMarginWholesale: 35, hourlyLaborRate: 20 }]);
     // the saved values are the new baseline: nothing left to save
     expect(screen.getByRole("button", { name: t.save })).toBeDisabled();
   });

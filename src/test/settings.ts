@@ -7,6 +7,7 @@ export function settingsFixture(overrides: Partial<Settings> = {}): Settings {
   return {
     targetMarginRetail: 50,
     targetMarginWholesale: 35,
+    hourlyLaborRate: 0,
     updatedAt: "2026-11-10T10:00:00Z",
     ...overrides,
   };

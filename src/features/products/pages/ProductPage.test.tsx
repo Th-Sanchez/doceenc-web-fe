@@ -8,6 +8,7 @@ import {
   channelFixture,
   mockProducts,
   noPriceFixture,
+  productCostFixture,
   productFixture,
   productSummaryFixture,
 } from "@/test/product";
@@ -53,8 +54,8 @@ describe("products list", () => {
       productSummaryFixture({
         id: "prod-1",
         name: "Bolo de pote Ninho",
-        cost: { recipeCost: 6.8, extrasCost: 0.7, totalCost: 7.5 },
-        retail: channelFixture({ status: "BELOW_TARGET", price: 11, grossProfit: 3.5, marginPercent: 31.82, suggestedPrice: 15 }),
+        cost: productCostFixture({ recipeCost: 6.8, laborCost: 2, extrasCost: 0.7, totalCost: 9.5 }),
+        retail: channelFixture({ status: "BELOW_TARGET", price: 11, grossProfit: 1.5, marginPercent: 13.64, suggestedPrice: 19 }),
         wholesale: noPriceFixture(),
       }),
     ]);
@@ -62,12 +63,12 @@ describe("products list", () => {
 
     const card = (await screen.findByRole("heading", { name: "Bolo de pote Ninho" })).closest("li") as HTMLElement;
     expect(within(card).getByText(t.recipeLine("Bolo de pote"))).toBeInTheDocument();
-    expect(within(card).getByText(/R\$\s7,50/)).toBeInTheDocument();
-    expect(within(card).getByText(/Receita R\$\s6,80 \+ extras R\$\s0,70/)).toBeInTheDocument();
+    expect(within(card).getByText(/R\$\s9,50/)).toBeInTheDocument();
+    expect(within(card).getByText(/Receita R\$\s6,80 \+ mão de obra R\$\s2,00 \+ extras R\$\s0,70/)).toBeInTheDocument();
     expect(within(card).getByText(/R\$\s11,00/)).toBeInTheDocument();
-    expect(within(card).getByText(t.margin("31,82%", "50%"))).toBeInTheDocument();
+    expect(within(card).getByText(t.margin("13,64%", "50%"))).toBeInTheDocument();
     expect(within(card).getByText(t.status.BELOW_TARGET)).toBeInTheDocument();
-    expect(within(card).getByText(/Sugerido: R\$\s15,00/)).toBeInTheDocument();
+    expect(within(card).getByText(/Sugerido: R\$\s19,00/)).toBeInTheDocument();
     expect(within(card).getByText(t.status.NO_PRICE)).toBeInTheDocument();
     expect(within(card).getByText(/Sugerido: R\$\s11,54/)).toBeInTheDocument();
     expect(within(card).getByRole("link", { name: t.editLabel("Bolo de pote Ninho") })).toHaveAttribute(
@@ -76,12 +77,12 @@ describe("products list", () => {
     );
   });
 
-  it("does not repeat the breakdown when there are no extra items, nor suggest a price already reached", async () => {
+  it("does not repeat the breakdown when there are no extra items or labor, nor suggest a price already reached", async () => {
     mockSession(USER_EMAIL);
     mockProducts([
       productSummaryFixture({
         name: "Brigadeiro",
-        cost: { recipeCost: 7.5, extrasCost: 0, totalCost: 7.5 },
+        cost: productCostFixture({ recipeCost: 7.5, laborCost: 0, extrasCost: 0, totalCost: 7.5 }),
         retail: channelFixture({ status: "ON_TARGET", suggestedPrice: 15 }),
         wholesale: channelFixture({ status: "ON_TARGET", targetMarginPercent: 35, suggestedPrice: 11.54 }),
       }),
@@ -90,6 +91,7 @@ describe("products list", () => {
 
     const card = (await screen.findByRole("heading", { name: "Brigadeiro" })).closest("li") as HTMLElement;
     expect(within(card).queryByText(/extras/)).not.toBeInTheDocument();
+    expect(within(card).queryByText(/mão de obra/)).not.toBeInTheDocument();
     expect(within(card).queryByText(/Sugerido:/)).not.toBeInTheDocument();
   });
 
@@ -153,9 +155,9 @@ describe("products list", () => {
   it("puts the most urgent first and sorts by the chosen criterion", async () => {
     mockSession(USER_EMAIL);
     mockProducts([
-      productSummaryFixture({ id: "a", name: "Brigadeiro", ...onTarget, cost: { recipeCost: 1, extrasCost: 0, totalCost: 1 } }),
-      productSummaryFixture({ id: "b", name: "Bolo", ...loss, cost: { recipeCost: 8, extrasCost: 0, totalCost: 8 } }),
-      productSummaryFixture({ id: "c", name: "Brownie", ...below, cost: { recipeCost: 3, extrasCost: 0, totalCost: 3 } }),
+      productSummaryFixture({ id: "a", name: "Brigadeiro", ...onTarget, cost: productCostFixture({ recipeCost: 1, extrasCost: 0, totalCost: 1 }) }),
+      productSummaryFixture({ id: "b", name: "Bolo", ...loss, cost: productCostFixture({ recipeCost: 8, extrasCost: 0, totalCost: 8 }) }),
+      productSummaryFixture({ id: "c", name: "Brownie", ...below, cost: productCostFixture({ recipeCost: 3, extrasCost: 0, totalCost: 3 }) }),
     ]);
     const user = userEvent.setup();
     renderApp("/products");

@@ -559,10 +559,12 @@ export interface components {
         UpdateSettingsRequest: {
             targetMarginRetail: number;
             targetMarginWholesale: number;
+            hourlyLaborRate: number;
         };
         SettingsResponse: {
             targetMarginRetail: number;
             targetMarginWholesale: number;
+            hourlyLaborRate: number;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -633,6 +635,8 @@ export interface components {
             /** Format: uuid */
             recipeId: string;
             recipeQuantity: number;
+            /** @enum {string} */
+            recipeQuantityMode?: "YIELD_UNIT" | "BATCH";
             retailPrice?: number;
             wholesalePrice?: number;
             items: components["schemas"]["ProductItemRequest"][];
@@ -649,6 +653,10 @@ export interface components {
         ProductCostResponse: {
             recipeCost: number;
             extrasCost: number;
+            laborCost: number;
+            batchLaborCost: number;
+            hourlyLaborRate: number;
+            batchYieldUnits: number;
             totalCost: number;
         };
         ProductDetailResponse: {
@@ -658,6 +666,8 @@ export interface components {
             active: boolean;
             recipe: components["schemas"]["ProductRecipeResponse"];
             recipeQuantity: number;
+            /** @enum {string} */
+            recipeQuantityMode: "YIELD_UNIT" | "BATCH";
             items: components["schemas"]["ProductItemResponse"][];
             /** Format: int32 */
             archivedIngredientCount: number;
@@ -688,6 +698,8 @@ export interface components {
             yieldQuantity: number;
             /** @enum {string} */
             yieldUnit: "GRAM" | "MILLILITER" | "UNIT";
+            /** Format: int32 */
+            prepTimeMinutes: number | null;
             costPerYieldUnit: number;
         };
         OrderItemRequest: {
@@ -864,6 +876,8 @@ export interface components {
             /** Format: uuid */
             recipeId: string;
             recipeQuantity: number;
+            /** @enum {string} */
+            recipeQuantityMode?: "YIELD_UNIT" | "BATCH";
             retailPrice?: number;
             wholesalePrice?: number;
             items: components["schemas"]["ProductItemRequest"][];
@@ -872,12 +886,16 @@ export interface components {
             /** Format: uuid */
             recipeId: string;
             recipeQuantity: number;
+            /** @enum {string} */
+            recipeQuantityMode?: "YIELD_UNIT" | "BATCH";
             retailPrice?: number;
             wholesalePrice?: number;
             items: components["schemas"]["ProductItemRequest"][];
         };
         ProductSimulationResponse: {
             recipe: components["schemas"]["ProductRecipeResponse"];
+            /** @enum {string} */
+            recipeQuantityMode: "YIELD_UNIT" | "BATCH";
             items: components["schemas"]["ProductItemResponse"][];
             cost: components["schemas"]["ProductCostResponse"];
             retail: components["schemas"]["ChannelPricingResponse"];
@@ -967,6 +985,8 @@ export interface components {
             active: boolean;
             recipe: components["schemas"]["ProductRecipeResponse"];
             recipeQuantity: number;
+            /** @enum {string} */
+            recipeQuantityMode: "YIELD_UNIT" | "BATCH";
             /** Format: int32 */
             archivedIngredientCount: number;
             cost: components["schemas"]["ProductCostResponse"];

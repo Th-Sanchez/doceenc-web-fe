@@ -40,8 +40,22 @@ const recipeRef = {
   active: true,
   yieldQuantity: 10,
   yieldUnit: "UNIT" as const,
+  prepTimeMinutes: null as number | null,
   costPerYieldUnit: 6.8,
 };
+
+export function productCostFixture(overrides: Partial<ProductSummary["cost"]> = {}): ProductSummary["cost"] {
+  return {
+    recipeCost: 6.8,
+    extrasCost: 0.7,
+    laborCost: 0,
+    batchLaborCost: 0,
+    hourlyLaborRate: 0,
+    batchYieldUnits: 10,
+    totalCost: 7.5,
+    ...overrides,
+  };
+}
 
 export function productSummaryFixture(overrides: Partial<ProductSummary> = {}): ProductSummary {
   return {
@@ -50,8 +64,9 @@ export function productSummaryFixture(overrides: Partial<ProductSummary> = {}): 
     active: true,
     recipe: recipeRef,
     recipeQuantity: 1,
+    recipeQuantityMode: "YIELD_UNIT",
     archivedIngredientCount: 0,
-    cost: { recipeCost: 6.8, extrasCost: 0.7, totalCost: 7.5 },
+    cost: productCostFixture(),
     retail: channelFixture(),
     wholesale: noPriceFixture(),
     ...overrides,
@@ -65,9 +80,10 @@ export function productFixture(overrides: Partial<Product> = {}): Product {
     active: true,
     recipe: recipeRef,
     recipeQuantity: 1,
+    recipeQuantityMode: "YIELD_UNIT",
     items: [],
     archivedIngredientCount: 0,
-    cost: { recipeCost: 6.8, extrasCost: 0, totalCost: 6.8 },
+    cost: productCostFixture({ extrasCost: 0, totalCost: 6.8 }),
     retail: channelFixture({ price: 11, grossProfit: 4.2, marginPercent: 38.18, status: "BELOW_TARGET", suggestedPrice: 13.6 }),
     wholesale: noPriceFixture(),
     createdAt: "2026-11-10T10:00:00Z",
@@ -79,8 +95,9 @@ export function productFixture(overrides: Partial<Product> = {}): Product {
 export function productSimulationFixture(overrides: Partial<ProductSimulation> = {}): ProductSimulation {
   return {
     recipe: recipeRef,
+    recipeQuantityMode: "YIELD_UNIT",
     items: [],
-    cost: { recipeCost: 6.8, extrasCost: 0.7, totalCost: 7.5 },
+    cost: productCostFixture(),
     retail: noPriceFixture({ targetMarginPercent: 50, suggestedPrice: 15 }),
     wholesale: noPriceFixture(),
     ...overrides,

@@ -19,12 +19,14 @@ const SERVER_ERRORS = {
   fields: {
     targetMarginRetail: "targetMarginRetail",
     targetMarginWholesale: "targetMarginWholesale",
+    hourlyLaborRate: "hourlyLaborRate",
   },
 } satisfies ServerErrorMapping<SettingsFormInput>;
 
 const toDefaults = (settings: Settings): SettingsFormInput => ({
   targetMarginRetail: toInputText(settings.targetMarginRetail),
   targetMarginWholesale: toInputText(settings.targetMarginWholesale),
+  hourlyLaborRate: toInputText(settings.hourlyLaborRate, 2),
 });
 
 function PercentInput({ id, error, ...rest }: { id: string; error?: string } & ComponentProps<typeof Input>) {
@@ -88,6 +90,39 @@ function SettingsForm({ settings }: { settings: Settings }) {
           </Field>
           <Field id="targetMarginWholesale" label={t.wholesale} hint={t.hint} required error={errors.targetMarginWholesale?.message}>
             <PercentInput id="targetMarginWholesale" error={errors.targetMarginWholesale?.message} {...register("targetMarginWholesale", clearSaved)} />
+          </Field>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-2xl border border-[#eee8e5] bg-card p-4 shadow-sm sm:gap-5 sm:p-5">
+        <div>
+          <h2 className="text-base font-semibold">{t.laborTitle}</h2>
+          <p className="text-xs text-muted-foreground">{t.laborDescription}</p>
+        </div>
+
+        <div className="sm:max-w-xs">
+          <Field
+            id="hourlyLaborRate"
+            label={t.hourlyLaborRate}
+            hint={t.hourlyLaborRateHint}
+            required
+            error={errors.hourlyLaborRate?.message}
+          >
+            <div className="relative">
+              <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                R$
+              </span>
+              <Input
+                inputMode="decimal"
+                autoComplete="off"
+                className="h-10 rounded-xl border-0 bg-[#f5f3f0] pl-10 pr-12 text-sm sm:h-[50px]"
+                {...fieldProps("hourlyLaborRate", errors.hourlyLaborRate?.message)}
+                {...register("hourlyLaborRate", clearSaved)}
+              />
+              <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                {t.hourlySuffix}
+              </span>
+            </div>
           </Field>
         </div>
 

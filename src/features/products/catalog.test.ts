@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChannelPricing, MarginStatus, ProductSummary } from "@/api/types";
+import { productCostFixture } from "@/test/product";
 import {
   filterProducts,
   overallStatus,
@@ -35,11 +36,13 @@ function product(
       active: true,
       yieldQuantity: 10,
       yieldUnit: "UNIT",
+      prepTimeMinutes: null,
       costPerYieldUnit: 1,
     },
     recipeQuantity: 1,
+    recipeQuantityMode: "YIELD_UNIT",
     archivedIngredientCount: 0,
-    cost: { recipeCost: 1, extrasCost: 0, totalCost: 1 },
+    cost: productCostFixture({ recipeCost: 1, extrasCost: 0, totalCost: 1 }),
     retail: channel(retail),
     wholesale: channel(wholesale),
     ...overrides,
@@ -125,10 +128,10 @@ describe("statusChips", () => {
 
 describe("sortProducts", () => {
   const items = [
-    product("Cento", "ON_TARGET", "ON_TARGET", { cost: { recipeCost: 72, extrasCost: 0, totalCost: 72 } }),
-    product("acai", "LOSS", "NO_PRICE", { cost: { recipeCost: 3, extrasCost: 0, totalCost: 3 } }),
-    product("Brownie", "BELOW_TARGET", "NO_PRICE", { cost: { recipeCost: 3.4, extrasCost: 0, totalCost: 3.4 } }),
-    product("Bolo", "BELOW_TARGET", "NO_PRICE", { cost: { recipeCost: 7.5, extrasCost: 0, totalCost: 7.5 } }),
+    product("Cento", "ON_TARGET", "ON_TARGET", { cost: productCostFixture({ recipeCost: 72, extrasCost: 0, totalCost: 72 }) }),
+    product("acai", "LOSS", "NO_PRICE", { cost: productCostFixture({ recipeCost: 3, extrasCost: 0, totalCost: 3 }) }),
+    product("Brownie", "BELOW_TARGET", "NO_PRICE", { cost: productCostFixture({ recipeCost: 3.4, extrasCost: 0, totalCost: 3.4 }) }),
+    product("Bolo", "BELOW_TARGET", "NO_PRICE", { cost: productCostFixture({ recipeCost: 7.5, extrasCost: 0, totalCost: 7.5 }) }),
   ];
 
   it("by name ignoring case", () => {

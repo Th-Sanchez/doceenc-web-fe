@@ -26,6 +26,8 @@ import {
   type CreateRecipeFormInput,
   type CreateRecipeFormValues,
   createSchema,
+  PREP_TIME_UNITS,
+  type PrepTimeUnit,
   type SimulationFormInput,
 } from "../schemas";
 import { CostSummary } from "./CostSummary";
@@ -61,9 +63,18 @@ const EMPTY: CreateRecipeFormInput = {
   yieldQuantity: "",
   yieldUnit: "UNIT",
   prepTimeMinutes: "",
+  prepTimeUnit: "MINUTES",
   shelfLifeDays: "",
   items: [],
 };
+
+function prepDefaults(prepTimeMinutes: number | null): { prepTimeMinutes: string; prepTimeUnit: PrepTimeUnit } {
+  if (prepTimeMinutes === null) return { prepTimeMinutes: "", prepTimeUnit: "MINUTES" };
+  if (prepTimeMinutes >= 60 && prepTimeMinutes % 15 === 0) {
+    return { prepTimeMinutes: toInputText(prepTimeMinutes / 60), prepTimeUnit: "HOURS" };
+  }
+  return { prepTimeMinutes: String(prepTimeMinutes), prepTimeUnit: "MINUTES" };
+}
 
 function toDefaults(recipe: Recipe): CreateRecipeFormInput {
   return {
@@ -71,7 +82,7 @@ function toDefaults(recipe: Recipe): CreateRecipeFormInput {
     categoryId: recipe.category.id,
     yieldQuantity: toInputText(recipe.yieldQuantity),
     yieldUnit: recipe.yieldUnit,
-    prepTimeMinutes: recipe.prepTimeMinutes === null ? "" : String(recipe.prepTimeMinutes),
+    ...prepDefaults(recipe.prepTimeMinutes),
     shelfLifeDays: recipe.shelfLifeDays === null ? "" : String(recipe.shelfLifeDays),
     items: recipe.items.map((item) => ({ ingredientId: item.ingredient.id, quantity: toInputText(item.quantity) })),
   };
@@ -110,6 +121,7 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
 
   const unit = watch("yieldUnit");
+  const prepTimeUnit = watch("prepTimeUnit") ?? "MINUTES";
   const name = watch("name") ?? "";
   const yieldText = watch("yieldQuantity");
   const items = watch("items");
@@ -300,15 +312,29 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-2 gap-3 sm:gap-5">
+              <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
                 <Field id="prepTimeMinutes" label={t.prep} hint={messages.form.optional} error={errors.prepTimeMinutes?.message}>
-                  <Input
-                    inputMode="numeric"
-                    autoComplete="off"
-                    className={fieldClass}
-                    {...fieldProps("prepTimeMinutes", errors.prepTimeMinutes?.message)}
-                    {...register("prepTimeMinutes")}
-                  />
+                  <div className="grid grid-cols-[minmax(0,1fr)_104px] gap-2">
+                    <Input
+                      inputMode={prepTimeUnit === "HOURS" ? "decimal" : "numeric"}
+                      autoComplete="off"
+                      className={fieldClass}
+                      {...fieldProps("prepTimeMinutes", errors.prepTimeMinutes?.message)}
+                      {...register("prepTimeMinutes")}
+                    />
+                    <fieldset className="grid grid-cols-2 gap-0.5 rounded-xl bg-[#f5f3f0] p-1">
+                      <legend className="sr-only">{t.prepUnitLabel}</legend>
+                      {PREP_TIME_UNITS.map((option) => (
+                        <label key={option} className="cursor-pointer">
+                          <input type="radio" value={option} className="peer sr-only" {...register("prepTimeUnit")} />
+                          <span className="flex h-full items-center justify-center rounded-lg px-1 text-xs font-medium text-muted-foreground peer-checked:bg-card peer-checked:text-primary peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+                            {t.prepUnits[option]}
+                          </span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{t.prepHint}</p>
                 </Field>
                 <Field id="shelfLifeDays" label={t.shelfLife} hint={messages.form.optional} error={errors.shelfLifeDays?.message}>
                   <Input

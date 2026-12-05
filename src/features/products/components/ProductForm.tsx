@@ -19,7 +19,7 @@ import { useRecipes } from "@/features/recipes/queries";
 import { messages } from "@/i18n/messages";
 import { toInputText } from "@/lib/decimal";
 import { applyServerError, type ServerErrorMapping } from "@/lib/form-errors";
-import { formatQuantity } from "@/lib/format";
+import { formatBatchUnits, formatDuration, formatMoney, formatQuantity } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { cn } from "@/lib/utils";
 import { toSimulationBody } from "../payload";
@@ -28,6 +28,7 @@ import {
   type ProductFormInput,
   type ProductFormValues,
   productSchema,
+  RECIPE_QUANTITY_MODES,
   type SimulationFormInput,
 } from "../schemas";
 import { ChannelPanel } from "./ChannelPanel";
@@ -41,6 +42,7 @@ const SERVER_ERRORS = {
     name: "name",
     recipeId: "recipeId",
     recipeQuantity: "recipeQuantity",
+    recipeQuantityMode: "recipeQuantityMode",
     retailPrice: "retailPrice",
     wholesalePrice: "wholesalePrice",
     items: "items",
@@ -61,6 +63,7 @@ const EMPTY: ProductFormInput = {
   name: "",
   recipeId: "",
   recipeQuantity: "",
+  recipeQuantityMode: "YIELD_UNIT",
   retailPrice: "",
   wholesalePrice: "",
   items: [],
@@ -73,6 +76,7 @@ function toDefaults(product: Product): ProductFormInput {
     name: product.name,
     recipeId: product.recipe.id,
     recipeQuantity: toInputText(product.recipeQuantity),
+    recipeQuantityMode: product.recipeQuantityMode,
     retailPrice: priceText(product.retail.price),
     wholesalePrice: priceText(product.wholesale.price),
     items: product.items.map((item) => ({ ingredientId: item.ingredientId, quantity: toInputText(item.quantity) })),
@@ -113,6 +117,7 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
   const name = watch("name") ?? "";
   const recipeId = watch("recipeId");
   const recipeQuantity = watch("recipeQuantity");
+  const recipeQuantityMode = watch("recipeQuantityMode");
   const retailPrice = watch("retailPrice");
   const wholesalePrice = watch("wholesalePrice");
   const items = watch("items");
@@ -143,7 +148,14 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
   }, [product, catalog.data]);
 
   // Live numbers: the request is the (debounced) text of the form, and an incomplete form makes none.
-  const requestKey = JSON.stringify({ recipeId, recipeQuantity, retailPrice, wholesalePrice, items });
+  const requestKey = JSON.stringify({
+    recipeId,
+    recipeQuantity,
+    recipeQuantityMode,
+    retailPrice,
+    wholesalePrice,
+    items,
+  });
   const debouncedKey = useDebouncedValue(requestKey, 300);
   const simulationInput = useMemo(
     () => toSimulationBody(JSON.parse(debouncedKey) as SimulationFormInput),
@@ -175,6 +187,8 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
   const itemsError = errors.items?.root?.message ?? errors.items?.message;
   const fieldClass = "h-10 rounded-xl border-0 bg-[#f5f3f0] text-sm sm:h-[50px]";
   const unitLabel = selectedRecipe ? messages.units[selectedRecipe.yieldUnit] : null;
+  const isBatchMode = recipeQuantityMode === "BATCH";
+  const quantitySuffix = isBatchMode ? t.batchSuffix : unitLabel;
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 sm:gap-5">
@@ -238,30 +252,84 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
                   </div>
                 )}
                 {selectedRecipe && (
-                  <p className="text-xs text-muted-foreground">
-                    {t.recipeInfo(
-                      formatQuantity(selectedRecipe.yieldQuantity, selectedRecipe.yieldUnit),
-                      formatRecipeUnitCostWithUnit(selectedRecipe.costPerYieldUnit, selectedRecipe.yieldUnit),
+                  <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+                    <p>
+                      {t.recipeInfo(
+                        formatQuantity(selectedRecipe.yieldQuantity, selectedRecipe.yieldUnit),
+                        formatRecipeUnitCostWithUnit(selectedRecipe.costPerYieldUnit, selectedRecipe.yieldUnit),
+                        selectedRecipe.prepTimeMinutes != null ? formatDuration(selectedRecipe.prepTimeMinutes) : undefined,
+                      )}
+                    </p>
+                    {selectedRecipe.prepTimeMinutes == null && (
+                      <p>
+                        {t.recipeNoPrepTime}{" "}
+                        <Link to={`/recipes/${selectedRecipe.id}/edit`} className="font-semibold text-primary hover:underline">
+                          {t.editRecipe}
+                        </Link>
+                      </p>
                     )}
-                  </p>
+                    {selectedRecipe.prepTimeMinutes != null && priced && priced.cost.hourlyLaborRate > 0 && (
+                      <p>
+                        {t.laborRateHint(formatMoney(priced.cost.hourlyLaborRate))} ·{" "}
+                        <Link to="/settings" className="font-semibold text-primary hover:underline">
+                          {t.configureLaborRate}
+                        </Link>
+                      </p>
+                    )}
+                    {selectedRecipe.prepTimeMinutes != null && priced && priced.cost.hourlyLaborRate === 0 && (
+                      <p>
+                        {t.laborRateUnset}{" "}
+                        <Link to="/settings" className="font-semibold text-primary hover:underline">
+                          {t.configureLaborRate}
+                        </Link>
+                      </p>
+                    )}
+                  </div>
                 )}
               </Field>
 
-              <Field id="recipeQuantity" label={t.quantity} hint={t.quantityHint} required error={errors.recipeQuantity?.message}>
+              <fieldset className="flex flex-col gap-1.5">
+                <legend className="text-xs font-medium text-muted-foreground">{t.quantityModeLabel}</legend>
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#f5f3f0] p-1">
+                  {RECIPE_QUANTITY_MODES.map((option) => (
+                    <label key={option} className="cursor-pointer">
+                      <input type="radio" value={option} className="peer sr-only" {...register("recipeQuantityMode")} />
+                      <span className="flex h-9 items-center justify-center rounded-lg px-2 text-center text-xs font-medium text-muted-foreground peer-checked:bg-card peer-checked:text-primary peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+                        {option === "YIELD_UNIT" ? t.quantityModes.YIELD_UNIT(unitLabel) : t.quantityModes.BATCH}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <Field
+                id="recipeQuantity"
+                label={isBatchMode ? t.quantityByBatch : t.quantity}
+                hint={isBatchMode ? t.quantityHintByBatch : t.quantityHint}
+                required
+                error={errors.recipeQuantity?.message}
+              >
                 <div className="relative">
                   <Input
                     inputMode="decimal"
                     autoComplete="off"
-                    className={cn(fieldClass, unitLabel && "pr-12")}
+                    className={cn(fieldClass, quantitySuffix && (isBatchMode ? "pr-24" : "pr-12"))}
                     {...fieldProps("recipeQuantity", errors.recipeQuantity?.message)}
                     {...register("recipeQuantity")}
                   />
-                  {unitLabel && (
+                  {quantitySuffix && (
                     <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                      {unitLabel}
+                      {quantitySuffix}
                     </span>
                   )}
                 </div>
+                {priced && (
+                  <p className="text-xs text-muted-foreground">
+                    {priced.cost.batchYieldUnits >= 1
+                      ? t.batchYieldPreview(formatBatchUnits(priced.cost.batchYieldUnits))
+                      : t.multiBatchPreview(formatBatchUnits(1 / priced.cost.batchYieldUnits))}
+                  </p>
+                )}
               </Field>
             </section>
 

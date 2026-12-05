@@ -60,6 +60,12 @@ function ProductCard({ product, onArchive, onRestore, restoring }: Omit<ListProp
   const archived = !product.active;
   const status = overallStatus(product);
   const hasExtras = product.cost.extrasCost > 0;
+  const hasLabor = product.cost.laborCost > 0;
+  const breakdownParts = [
+    t.costPart.recipe(formatMoney(product.cost.recipeCost)),
+    ...(hasLabor ? [t.costPart.labor(formatMoney(product.cost.laborCost))] : []),
+    ...(hasExtras ? [t.costPart.extras(formatMoney(product.cost.extrasCost))] : []),
+  ];
   return (
     <li
       className={cn(
@@ -90,10 +96,8 @@ function ProductCard({ product, onArchive, onRestore, restoring }: Omit<ListProp
           <span className="text-muted-foreground">{t.unitCost}</span>
           <span className="font-bold text-primary">{formatMoney(product.cost.totalCost)}</span>
         </p>
-        {hasExtras && (
-          <p className="text-[11px] text-muted-foreground">
-            {t.costBreakdown(formatMoney(product.cost.recipeCost), formatMoney(product.cost.extrasCost))}
-          </p>
+        {(hasExtras || hasLabor) && (
+          <p className="text-[11px] text-muted-foreground">{t.costBreakdownWithLabor(breakdownParts)}</p>
         )}
       </div>
 

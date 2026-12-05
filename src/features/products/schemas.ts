@@ -46,10 +46,13 @@ const hasUniqueIngredients = (lines: { ingredientId: string }[]) =>
 /** Unlike a recipe, a product may have no extra items at all. */
 const items = z.array(item).refine(hasUniqueIngredients, v.duplicateItem);
 
+export const RECIPE_QUANTITY_MODES = ["YIELD_UNIT", "BATCH"] as const;
+
 export const productSchema = z.object({
   name,
   recipeId,
   recipeQuantity: quantity,
+  recipeQuantityMode: z.enum(RECIPE_QUANTITY_MODES),
   retailPrice: optionalPrice,
   wholesalePrice: optionalPrice,
   items,
@@ -71,6 +74,7 @@ const lenientPrice = z
 export const simulationSchema = z.object({
   recipeId,
   recipeQuantity: quantity,
+  recipeQuantityMode: z.enum(RECIPE_QUANTITY_MODES).optional().default("YIELD_UNIT"),
   retailPrice: lenientPrice,
   wholesalePrice: lenientPrice,
   items,

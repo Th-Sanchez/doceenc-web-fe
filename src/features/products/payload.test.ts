@@ -6,6 +6,7 @@ const values: ProductFormValues = {
   name: "Bolo de pote",
   recipeId: "recipe-1",
   recipeQuantity: 1,
+  recipeQuantityMode: "YIELD_UNIT",
   retailPrice: 11,
   wholesalePrice: null,
   items: [{ ingredientId: "ing-1", quantity: 1 }],
@@ -17,6 +18,7 @@ describe("toCreateBody / toUpdateBody", () => {
       name: "Bolo de pote",
       recipeId: "recipe-1",
       recipeQuantity: 1,
+      recipeQuantityMode: "YIELD_UNIT",
       retailPrice: 11,
       wholesalePrice: undefined,
       items: [{ ingredientId: "ing-1", quantity: 1 }],
@@ -36,6 +38,7 @@ describe("toSimulationBody", () => {
   const raw: SimulationFormInput = {
     recipeId: "recipe-1",
     recipeQuantity: "1",
+    recipeQuantityMode: "BATCH",
     retailPrice: "11,00",
     wholesalePrice: "",
     items: [{ ingredientId: "ing-1", quantity: "1" }],
@@ -45,6 +48,7 @@ describe("toSimulationBody", () => {
     expect(toSimulationBody(raw)).toEqual({
       recipeId: "recipe-1",
       recipeQuantity: 1,
+      recipeQuantityMode: "BATCH",
       retailPrice: 11,
       wholesalePrice: undefined,
       items: [{ ingredientId: "ing-1", quantity: 1 }],
