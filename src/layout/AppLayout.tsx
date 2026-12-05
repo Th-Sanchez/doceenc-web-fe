@@ -1,5 +1,5 @@
 import { Suspense, useEffect } from "react";
-import { ArrowLeft, BookOpen, ChefHat, ClipboardList, Home, LogOut, Package, Settings, Tag, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, BookOpen, ChefHat, ClipboardList, Home, LogOut, Package, Settings, Tag, Users } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import logoIcon from "@/assets/login-logo.svg";
 import { useLogout, useSession } from "@/auth/session";
@@ -19,9 +19,7 @@ const navItems = [
   { to: "/customers", label: messages.nav.customers, end: false, icon: Users },
   { to: "/orders", label: messages.nav.orders, end: false, icon: ClipboardList },
   { to: "/production", label: messages.nav.production, end: false, icon: ChefHat },
-];
-const comingSoon = [
-  { label: messages.nav.reports },
+  { to: "/reports", label: messages.nav.reports, end: false, icon: BarChart3 },
 ];
 const defaultMobileItems = [
   ...navItems.slice(0, 3),
@@ -29,6 +27,7 @@ const defaultMobileItems = [
   { to: "/customers", label: messages.nav.customers, end: false, icon: Users },
   { to: "/orders", label: messages.nav.ordersShort, end: false, icon: ClipboardList },
   { to: "/production", label: messages.nav.productionShort, end: false, icon: ChefHat },
+  { to: "/reports", label: messages.nav.reports, end: false, icon: BarChart3 },
 ];
 
 function Brand({ subtitle = messages.login.brandSubtitle }: { subtitle?: string }) {
@@ -135,19 +134,6 @@ export function AppLayout() {
               </NavLink>
             ))}
           </nav>
-          <div className="flex flex-col gap-1">
-            <p className="px-3 pb-1 text-[11px] font-bold tracking-wider text-muted-foreground">{messages.nav.soon}</p>
-            {comingSoon.map(({ label }) => (
-              <span
-                key={label}
-                aria-disabled="true"
-                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-muted-foreground"
-              >
-                {label}
-                <span className="rounded bg-muted px-1.5 py-0.5 text-[10px]">{messages.nav.soonBadge}</span>
-              </span>
-            ))}
-          </div>
           <div className="mt-auto flex flex-col gap-3 rounded-xl bg-muted p-3">
             <div className="flex items-center gap-2">
               <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">

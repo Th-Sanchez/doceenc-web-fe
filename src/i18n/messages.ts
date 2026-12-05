@@ -40,6 +40,7 @@ export const messages = {
     paymentVoided: "Pagamento anulado.",
     passwordChanged: "Senha atualizada com sucesso.",
     shoppingListCopied: "Lista de compras copiada.",
+    reportExported: "Relatório CSV exportado.",
   },
   nav: {
     main: "Principal",
@@ -1072,6 +1073,79 @@ export const messages = {
       descriptionWithPending: "Nenhum pedido confirmado ou pendente com entrega nas datas selecionadas.",
       includePendingAction: "Incluir pedidos pendentes",
       openOrders: "Abrir pedidos",
+    },
+  },
+  reports: {
+    title: "Relatórios",
+    subtitle: "Faturamento, custo estimado, lucro bruto, canais e recebimentos por período.",
+    exportCsv: "Exportar CSV",
+    loadError: "Não foi possível carregar o relatório.",
+    retry: "Tentar novamente",
+    presets: {
+      thisMonth: "Este mês",
+      lastMonth: "Mês passado",
+      last3Months: "Últimos 3 meses",
+      last6Months: "Últimos 6 meses",
+      thisYear: "Este ano",
+    },
+    filters: {
+      from: "De",
+      to: "Até",
+      invalidRange: "A data inicial não pode ser maior que a data final.",
+    },
+    summary: {
+      revenue: "Faturamento (entregues)",
+      ordersAndUnits: (orders: number, units: number) =>
+        `${orders} ${orders === 1 ? "pedido" : "pedidos"} · ${units} ${units === 1 ? "un" : "uns"}`,
+      grossProfit: "Lucro bruto estimado",
+      marginAndCost: (margin: string, cost: string) => `Margem ${margin} · Custo ${cost}`,
+      cashReceived: "Recebido no caixa",
+      averageTicket: (amount: string) => `Ticket médio: ${amount}`,
+      adjustments: "Taxas e descontos",
+      adjustmentsDetail: (fees: string, discounts: string) => `Entregas ${fees} · Desc. ${discounts}`,
+    },
+    monthly: {
+      title: "Evolução mensal",
+      subtitle: "Faturamento, custo, lucro bruto e caixa recebido em cada mês do período.",
+      month: "Mês",
+      orders: "Pedidos",
+      revenue: "Faturamento",
+      cost: "Custo",
+      profit: "Lucro bruto",
+      cash: "Caixa",
+    },
+    channels: {
+      title: "Mix de canais",
+      subtitle: "Participação de Varejo e Lojista no faturamento entregue.",
+      ordersCount: (n: number) => `${n} ${n === 1 ? "pedido" : "pedidos"}`,
+      profit: (amount: string) => `Lucro: ${amount}`,
+    },
+    payments: {
+      title: "Recebimentos por forma",
+      subtitle: "Entradas, devoluções e saldo líquido registrados no período.",
+      paymentsCount: (n: number) => `${n} ${n === 1 ? "recebimento" : "recebimentos"}`,
+      received: "Recebido",
+      refunded: "Devolvido",
+      net: "Líquido",
+    },
+    topProducts: {
+      title: "Produtos mais rentáveis",
+      subtitle: "Desempenho dos produtos nos pedidos entregues.",
+      empty: "Nenhum produto vendido neste período.",
+      soldAndOrders: (qty: number, orders: number) =>
+        `${qty} un · ${orders} ${orders === 1 ? "pedido" : "pedidos"}`,
+      margin: (value: string) => `Margem ${value}`,
+    },
+    topCustomers: {
+      title: "Principais clientes",
+      subtitle: "Clientes que mais compraram no período.",
+      empty: "Nenhum cliente com pedido entregue neste período.",
+      ordersAndTicket: (orders: number, ticket: string) =>
+        `${orders} ${orders === 1 ? "pedido" : "pedidos"} · Ticket ${ticket}`,
+    },
+    empty: {
+      title: "Sem movimentação neste período",
+      description: "Nenhum pedido entregue ou pagamento registrado nas datas selecionadas.",
     },
   },
 } as const;

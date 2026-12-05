@@ -551,6 +551,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Financial report (revenue, profit, monthly series, channels, payment methods and rankings) */
+        get: operations["get_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/production": {
         parameters: {
             query?: never;
@@ -559,7 +576,7 @@ export interface paths {
             cookie?: never;
         };
         /** Production plan (products, recipe batches) and consolidated shopping list for a delivery period */
-        get: operations["get_5"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -576,7 +593,7 @@ export interface paths {
             cookie?: never;
         };
         /** Deliveries, sales, cash received and receivables for the home screen */
-        get: operations["get_6"];
+        get: operations["get_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1023,6 +1040,82 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+        };
+        ChannelBreakdown: {
+            /** @enum {string} */
+            channel: "RETAIL" | "WHOLESALE";
+            /** Format: int64 */
+            ordersCount: number;
+            revenue: number;
+            grossProfit: number;
+            revenueSharePercent: number;
+        };
+        CustomerPerformance: {
+            /** Format: uuid */
+            customerId: string;
+            customerName: string;
+            storeName: string | null;
+            /** Format: int32 */
+            ordersCount: number;
+            revenue: number;
+            averageTicket: number;
+        };
+        MonthlyPoint: {
+            month: string;
+            /** Format: int64 */
+            ordersCount: number;
+            revenue: number;
+            estimatedCost: number;
+            grossProfit: number;
+            cashReceived: number;
+        };
+        PaymentMethodBreakdown: {
+            /** @enum {string} */
+            method: "PIX" | "CASH" | "CARD";
+            /** Format: int64 */
+            paymentsCount: number;
+            receivedAmount: number;
+            refundedAmount: number;
+            netAmount: number;
+        };
+        ProductPerformance: {
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            /** Format: int32 */
+            quantitySold: number;
+            /** Format: int32 */
+            ordersCount: number;
+            revenue: number;
+            estimatedCost: number;
+            grossProfit: number;
+            marginPercent: number;
+        };
+        ReportResponse: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            summary: components["schemas"]["ReportSummary"];
+            monthly: components["schemas"]["MonthlyPoint"][];
+            channels: components["schemas"]["ChannelBreakdown"][];
+            paymentMethods: components["schemas"]["PaymentMethodBreakdown"][];
+            topProducts: components["schemas"]["ProductPerformance"][];
+            topCustomers: components["schemas"]["CustomerPerformance"][];
+        };
+        ReportSummary: {
+            /** Format: int64 */
+            deliveredOrdersCount: number;
+            /** Format: int32 */
+            totalUnitsSold: number;
+            revenue: number;
+            estimatedCost: number;
+            grossProfit: number;
+            marginPercent: number;
+            averageTicket: number;
+            deliveryFees: number;
+            discounts: number;
+            cashReceived: number;
         };
         RecipeSummaryResponse: {
             /** Format: uuid */
@@ -2361,6 +2454,29 @@ export interface operations {
             query?: {
                 from?: string;
                 to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReportResponse"];
+                };
+            };
+        };
+    };
+    get_6: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
                 includePending?: boolean;
             };
             header?: never;
@@ -2380,7 +2496,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
