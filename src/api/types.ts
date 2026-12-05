@@ -40,6 +40,7 @@ export type ChangePasswordInput = components["schemas"]["ChangePasswordRequest"]
 export type OrderPaymentInput = components["schemas"]["PaymentRequest"];
 export type OrderConfirmationInput = components["schemas"]["ConfirmRequest"];
 export type OrderCancellationInput = components["schemas"]["CancelRequest"];
+export type OrderConfirmedDetailsInput = components["schemas"]["UpdateConfirmedOrderDetailsRequest"];
 export type OrderPage = components["schemas"]["PageResponseOrderSummaryResponse"];
 export type Settings = components["schemas"]["SettingsResponse"];
 export type UpdateSettingsInput = components["schemas"]["UpdateSettingsRequest"];

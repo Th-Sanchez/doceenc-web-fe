@@ -4,6 +4,7 @@ import type {
   Order,
   OrderCancellationInput,
   OrderConfirmationInput,
+  OrderConfirmedDetailsInput,
   OrderInput,
   OrderPage,
   OrderPaymentInput,
@@ -85,6 +86,13 @@ export const useUpdateOrder = () =>
     ({ id, ...body }: { id: string } & OrderInput) =>
       unwrap(api.PUT("/api/v1/orders/{id}", { params: { path: { id } }, body })),
     messages.toast.orderUpdated,
+  );
+
+export const useUpdateConfirmedOrderDetails = () =>
+  useOrderMutation(
+    ({ id, body }: { id: string; body: OrderConfirmedDetailsInput }) =>
+      unwrap(api.PUT("/api/v1/orders/{id}/details", { params: { path: { id } }, body })),
+    messages.toast.orderDetailsUpdated,
   );
 
 export const useConfirmOrder = () =>

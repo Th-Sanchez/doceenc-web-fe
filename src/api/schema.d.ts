@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateConfirmedDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingredients/{id}": {
         parameters: {
             query?: never;
@@ -751,6 +767,8 @@ export interface components {
             /** Format: date */
             deliveryDate?: string;
             notes?: string;
+            deliveryFee?: number;
+            discount?: number;
             items: components["schemas"]["OrderItemRequest"][];
         };
         CustomerSummary: {
@@ -790,6 +808,9 @@ export interface components {
             deliveryDate: string | null;
             notes: string | null;
             items: components["schemas"]["ItemResponse"][];
+            subtotalAmount: number;
+            deliveryFee: number;
+            discount: number;
             totalAmount: number | null;
             payments: components["schemas"]["PaymentResponse"][];
             paidAmount: number | null;
@@ -820,6 +841,12 @@ export interface components {
             /** Format: date-time */
             voidedAt: string | null;
             notes: string | null;
+        };
+        UpdateConfirmedOrderDetailsRequest: {
+            /** Format: date */
+            deliveryDate: string;
+            deliveryAddress?: string;
+            notes?: string;
         };
         UpdateIngredientRequest: {
             name: string;
@@ -954,11 +981,16 @@ export interface components {
             /** Format: uuid */
             customerId: string;
             items: components["schemas"]["OrderItemRequest"][];
+            deliveryFee?: number;
+            discount?: number;
         };
         OrderSimulationResponse: {
             /** @enum {string} */
             priceChannel: "RETAIL" | "WHOLESALE";
             items: components["schemas"]["ItemResponse"][];
+            subtotalAmount: number;
+            deliveryFee: number;
+            discount: number;
             totalAmount: number;
         };
         CreateIngredientRequest: {
@@ -1405,6 +1437,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["OrderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+        };
+    };
+    updateConfirmedDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateConfirmedOrderDetailsRequest"];
             };
         };
         responses: {

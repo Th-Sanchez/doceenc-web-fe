@@ -7,16 +7,39 @@ const validDraft: OrderDraft = {
   fulfillmentType: "PICKUP",
   deliveryAddress: "Ignored for pickup",
   deliveryDate: "2025-03-10",
+  deliveryFee: "15,00",
+  discount: "",
   notes: "  Leave at the front desk  ",
   items: [{ productId: "product-1", quantity: 2 }],
 };
 
 describe("order payload", () => {
-  it("omits a delivery address for pickup and trims optional notes", () => {
+  it("omits delivery address and delivery fee for pickup and trims optional notes", () => {
     expect(toOrderInput(validDraft)).toEqual({
       customerId: "customer-1",
       fulfillmentType: "PICKUP",
       deliveryDate: "2025-03-10",
+      notes: "Leave at the front desk",
+      items: [{ productId: "product-1", quantity: 2 }],
+    });
+  });
+
+  it("includes parsed delivery fee and discount on delivery orders", () => {
+    expect(
+      toOrderInput({
+        ...validDraft,
+        fulfillmentType: "DELIVERY",
+        deliveryAddress: "Rua A, 10",
+        deliveryFee: "12,50",
+        discount: "5,00",
+      }),
+    ).toEqual({
+      customerId: "customer-1",
+      fulfillmentType: "DELIVERY",
+      deliveryAddress: "Rua A, 10",
+      deliveryDate: "2025-03-10",
+      deliveryFee: 12.5,
+      discount: 5,
       notes: "Leave at the front desk",
       items: [{ productId: "product-1", quantity: 2 }],
     });
@@ -33,6 +56,20 @@ describe("order payload", () => {
     expect(result.success).toBe(false);
     if (result.success) return;
     expect(result.error.issues.map((issue) => issue.path[0])).toEqual(["items", "deliveryAddress"]);
+  });
+
+  it("rejects invalid delivery fee or discount values", () => {
+    const result = validateOrderDraft({
+      ...validDraft,
+      fulfillmentType: "DELIVERY",
+      deliveryAddress: "Rua A, 10",
+      deliveryFee: "-5",
+      discount: "10,123",
+    });
+
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    expect(result.error.issues.map((issue) => issue.path[0])).toEqual(["deliveryFee", "discount"]);
   });
 
   it("does not accept an empty order", () => {

@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock3, MapPin, MessageCircle, Pencil, Phone, ReceiptText, Store, Truck, UserRound, Wallet } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock3, Copy, Files, MapPin, MessageCircle, Pencil, Phone, ReceiptText, Store, Truck, UserRound, Wallet } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { formatCustomerPhone } from "@/features/customers/catalog";
@@ -8,10 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { messageForError, messages } from "@/i18n/messages";
 import { formatDate, formatMoney } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { OrderProductImage } from "../components/OrderProductImage";
-import { CancelOrderDialog, ConfirmOrderDialog, DeliverOrderDialog, RecordPaymentDialog, VoidPaymentDialog } from "../components/OrderDialogs";
+import {
+  CancelOrderDialog,
+  ConfirmOrderDialog,
+  DeliverOrderDialog,
+  EditConfirmedDetailsDialog,
+  RecordPaymentDialog,
+  VoidPaymentDialog,
+} from "../components/OrderDialogs";
 import { OrderPaymentBadge, OrderStatusBadge } from "../components/OrderStatusBadge";
 import { useOrder } from "../queries";
+import { buildOrderWhatsAppSummary } from "../summary";
 
 const t = messages.orders;
 
@@ -58,6 +67,7 @@ export function OrderDetailPage() {
   const customer = useCustomer(order.data?.customer.id);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deliverOpen, setDeliverOpen] = useState(false);
+  const [editDetailsOpen, setEditDetailsOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [voidPaymentId, setVoidPaymentId] = useState<string | null>(null);
@@ -80,6 +90,15 @@ export function OrderDetailPage() {
   const confirmedAt = formatDateTime(value.confirmedAt);
   const deliveredAt = formatDateTime(value.deliveredAt);
   const cancelledAt = formatDateTime(value.cancelledAt);
+
+  const handleCopySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(buildOrderWhatsAppSummary(value));
+      toast.success(messages.toast.orderSummaryCopied);
+    } catch {
+      toast.error(t.detail.copyError);
+    }
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-5 pb-28 lg:pb-0">
@@ -203,6 +222,13 @@ export function OrderDetailPage() {
         <aside className="flex flex-col gap-4">
           <Card className="flex flex-col gap-3 rounded-2xl border-0 p-5 shadow-sm sm:p-6">
             <h2 className="font-display text-lg font-bold">{t.detail.summary}</h2>
+            {(value.deliveryFee > 0 || value.discount > 0) && (
+              <>
+                <SummaryRow label={t.detail.subtotal} value={formatMoney(value.subtotalAmount)} />
+                {value.deliveryFee > 0 && <SummaryRow label={t.detail.deliveryFee} value={`+ ${formatMoney(value.deliveryFee)}`} />}
+                {value.discount > 0 && <SummaryRow label={t.detail.discount} value={`− ${formatMoney(value.discount)}`} />}
+              </>
+            )}
             <SummaryRow label={t.detail.total} value={value.totalAmount === null ? "—" : formatMoney(value.totalAmount)} />
             <SummaryRow label={t.detail.paid} value={formatMoney(value.paidAmount ?? 0)} />
             <div className="border-t pt-3">
@@ -219,11 +245,22 @@ export function OrderDetailPage() {
               </>
             )}
             {value.status === "CONFIRMED" && (
-              <Button onClick={() => setDeliverOpen(true)}>
-                <CheckCircle2 aria-hidden className="size-4" />{t.detail.deliver}
-              </Button>
+              <>
+                <Button onClick={() => setDeliverOpen(true)}>
+                  <CheckCircle2 aria-hidden className="size-4" />{t.detail.deliver}
+                </Button>
+                <Button variant="outline" onClick={() => setEditDetailsOpen(true)}>
+                  <Pencil aria-hidden className="size-4" />{t.detail.editDetails}
+                </Button>
+              </>
             )}
             {canRegisterPayment && <Button variant={value.status === "PENDING" ? "outline" : "default"} onClick={() => setPaymentOpen(true)}><Wallet aria-hidden className="size-4" />{t.detail.registerPayment}</Button>}
+            <Button variant="outline" onClick={() => void handleCopySummary()}>
+              <Copy aria-hidden className="size-4" />{t.detail.copySummary}
+            </Button>
+            <Button variant="outline" onClick={() => navigate(`/orders/new?duplicateFrom=${value.id}`)}>
+              <Files aria-hidden className="size-4" />{t.detail.duplicate}
+            </Button>
             {canCancel && <Button variant="outline" className="text-destructive" onClick={() => setCancelOpen(true)}>{t.detail.cancel}</Button>}
           </Card>
 
@@ -251,6 +288,7 @@ export function OrderDetailPage() {
 
       <ConfirmOrderDialog order={value} open={confirmOpen} onOpenChange={setConfirmOpen} />
       <DeliverOrderDialog order={value} open={deliverOpen} onOpenChange={setDeliverOpen} />
+      <EditConfirmedDetailsDialog order={value} open={editDetailsOpen} onOpenChange={setEditDetailsOpen} />
       <RecordPaymentDialog order={value} open={paymentOpen} onOpenChange={setPaymentOpen} />
       <CancelOrderDialog order={value} open={cancelOpen} onOpenChange={setCancelOpen} />
       {voidPaymentId && <VoidPaymentDialog order={value} paymentId={voidPaymentId} open onOpenChange={(open) => { if (!open) setVoidPaymentId(null); }} />}

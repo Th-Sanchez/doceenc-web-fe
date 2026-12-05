@@ -7,7 +7,14 @@ import { Select } from "@/components/ui/select";
 import { messageForError, messages } from "@/i18n/messages";
 import { parseDecimal, toInputText } from "@/lib/decimal";
 import { formatMoney, toIsoDate } from "@/lib/format";
-import { useCancelOrder, useConfirmOrder, useDeliverOrder, useRegisterOrderPayment, useVoidOrderPayment } from "../queries";
+import {
+  useCancelOrder,
+  useConfirmOrder,
+  useDeliverOrder,
+  useRegisterOrderPayment,
+  useUpdateConfirmedOrderDetails,
+  useVoidOrderPayment,
+} from "../queries";
 
 const t = messages.orders;
 const methods: OrderPaymentMethod[] = ["PIX", "CASH", "CARD"];
@@ -313,6 +320,122 @@ export function VoidPaymentDialog({ order, paymentId, open, onOpenChange }: { or
             {mutation.isPending ? t.confirm.confirming : t.detail.confirmVoid}
           </Button>
         </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function EditConfirmedDetailsDialog({
+  order,
+  open,
+  onOpenChange,
+}: {
+  order: Order;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const mutation = useUpdateConfirmedOrderDetails();
+  const [deliveryDate, setDeliveryDate] = useState(order.deliveryDate ?? "");
+  const [deliveryAddress, setDeliveryAddress] = useState(order.deliveryAddress ?? "");
+  const [notes, setNotes] = useState(order.notes ?? "");
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
+      setDeliveryDate(order.deliveryDate ?? "");
+      setDeliveryAddress(order.deliveryAddress ?? "");
+      setNotes(order.notes ?? "");
+      setValidationError(null);
+      mutation.reset();
+    } else {
+      setValidationError(null);
+      mutation.reset();
+    }
+    onOpenChange(nextOpen);
+  };
+
+  const submit = () => {
+    if (!deliveryDate) {
+      setValidationError(t.form.required);
+      return;
+    }
+    if (order.fulfillmentType === "DELIVERY" && !deliveryAddress.trim()) {
+      setValidationError(t.form.required);
+      return;
+    }
+    setValidationError(null);
+    mutation.mutate(
+      {
+        id: order.id,
+        body: {
+          deliveryDate,
+          ...(order.fulfillmentType === "DELIVERY" ? { deliveryAddress: deliveryAddress.trim() } : {}),
+          ...(notes.trim() ? { notes: notes.trim() } : {}),
+        },
+      },
+      { onSuccess: () => handleOpenChange(false) },
+    );
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+          noValidate
+          className="flex flex-col gap-4"
+        >
+          <div>
+            <DialogTitle>{t.editDetails.title}</DialogTitle>
+            <DialogDescription className="mt-1">{t.editDetails.description}</DialogDescription>
+          </div>
+
+          <label className="grid gap-1.5 text-sm">
+            {t.editDetails.deliveryDate}
+            <Input
+              type="date"
+              value={deliveryDate}
+              onChange={(event) => setDeliveryDate(event.currentTarget.value)}
+            />
+          </label>
+
+          {order.fulfillmentType === "DELIVERY" && (
+            <label className="grid gap-1.5 text-sm">
+              {t.editDetails.deliveryAddress}
+              <Input
+                value={deliveryAddress}
+                onChange={(event) => setDeliveryAddress(event.currentTarget.value)}
+                placeholder={t.form.addressPlaceholder}
+              />
+            </label>
+          )}
+
+          <label className="grid gap-1.5 text-sm">
+            {t.editDetails.notes}
+            <textarea
+              value={notes}
+              onChange={(event) => setNotes(event.currentTarget.value)}
+              placeholder={t.form.notesPlaceholder}
+              rows={3}
+              className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </label>
+
+          {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
+          {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
+
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">{t.editDetails.cancel}</Button>
+            </DialogClose>
+            <Button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? t.editDetails.saving : t.editDetails.save}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

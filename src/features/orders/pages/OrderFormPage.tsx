@@ -1,6 +1,6 @@
-import { CalendarDays, LoaderCircle, MapPin, Minus, Plus, Save, ShoppingBag, Store, Trash2 } from "lucide-react";
+import { CalendarDays, Copy, LoaderCircle, MapPin, Minus, Plus, Save, ShoppingBag, Store, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import type { FormEvent } from "react";
 import type { OrderFulfillmentType, OrderSimulationInput } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/select";
 import { useCustomers } from "@/features/customers/queries";
 import { useProducts } from "@/features/products/queries";
 import { messageForError, messages } from "@/i18n/messages";
+import { toInputText } from "@/lib/decimal";
 import { formatMoney } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
@@ -18,19 +19,22 @@ import { cn } from "@/lib/utils";
 import { OrderProductImage } from "../components/OrderProductImage";
 import { useCreateOrder, useOrder, useOrderSimulation, useUpdateOrder } from "../queries";
 import { emptyOrderDraft, type OrderDraft } from "../schemas";
-import { toOrderInput, validateOrderDraft } from "../payload";
+import { parseOptionalMoney, toOrderInput, validateOrderDraft } from "../payload";
 
 const t = messages.orders;
 
 export function OrderFormPage() {
   const { id } = useParams();
-  return <OrderFormContent key={id ?? "new"} id={id} />;
+  const [searchParams] = useSearchParams();
+  const duplicateFrom = id ? undefined : (searchParams.get("duplicateFrom") ?? undefined);
+  return <OrderFormContent key={id ?? duplicateFrom ?? "new"} id={id} duplicateFrom={duplicateFrom} />;
 }
 
-function OrderFormContent({ id }: { id?: string }) {
+function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: string }) {
   const isEditing = id !== undefined;
+  const sourceOrderId = id ?? duplicateFrom;
   const navigate = useNavigate();
-  const order = useOrder(id);
+  const order = useOrder(sourceOrderId);
   const customers = useCustomers();
   const products = useProducts();
   const create = useCreateOrder();
@@ -39,10 +43,12 @@ function OrderFormContent({ id }: { id?: string }) {
     customerId: order.data.customer.id,
     fulfillmentType: order.data.fulfillmentType,
     deliveryAddress: order.data.deliveryAddress ?? "",
-    deliveryDate: order.data.deliveryDate ?? "",
+    deliveryDate: isEditing ? (order.data.deliveryDate ?? "") : "",
+    deliveryFee: order.data.deliveryFee > 0 ? toInputText(order.data.deliveryFee, 2) : "",
+    discount: order.data.discount > 0 ? toInputText(order.data.discount, 2) : "",
     notes: order.data.notes ?? "",
     items: order.data.items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
-  } : emptyOrderDraft, [order.data]);
+  } : emptyOrderDraft, [isEditing, order.data]);
   const [draftOverride, setDraftOverride] = useState<OrderDraft | null>(null);
   const draft = draftOverride ?? initialDraft;
   const [selectedProductId, setSelectedProductId] = useState("");
@@ -55,12 +61,16 @@ function OrderFormContent({ id }: { id?: string }) {
   const activeCustomers = customers.data?.filter((customer) => customer.active) ?? [];
   const availableProducts = products.data?.filter((product) => product.active) ?? [];
   const selectedCustomer = customers.data?.find((customer) => customer.id === draft.customerId);
+  const parsedDeliveryFee = draft.fulfillmentType === "DELIVERY" ? (parseOptionalMoney(draft.deliveryFee) ?? 0) : 0;
+  const parsedDiscount = parseOptionalMoney(draft.discount) ?? 0;
   const simulationKey =
     !draft.customerId || draft.items.length === 0 || draft.items.some((item) => item.quantity < 1)
       ? null
       : JSON.stringify({
           customerId: draft.customerId,
           items: draft.items.map(({ productId, quantity }) => ({ productId, quantity })),
+          deliveryFee: parsedDeliveryFee,
+          discount: parsedDiscount,
         });
   const debouncedSimulationKey = useDebouncedValue(simulationKey, 300);
   const simulationInput = useMemo(
@@ -152,7 +162,13 @@ function OrderFormContent({ id }: { id?: string }) {
         <p className="text-sm font-medium text-[#554245]">{t.form.subtitle}</p>
       </div>
 
-      {isEditing && order.isPending && <div role="status" aria-label={messages.loading} className="h-52 animate-pulse rounded-2xl bg-card" />}
+      {Boolean(sourceOrderId) && order.isPending && <div role="status" aria-label={messages.loading} className="h-52 animate-pulse rounded-2xl bg-card" />}
+      {!isEditing && duplicateFrom && order.data && (
+        <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-[#fbf8f6] px-4 py-3 text-sm text-foreground">
+          <Copy aria-hidden className="size-4 shrink-0 text-primary" />
+          <span>{t.form.duplicatingFrom(order.data.orderNumber)}</span>
+        </div>
+      )}
       {showLoadError && <p role="alert" className="rounded-xl border bg-card p-5 text-sm text-destructive">{messageForError(pageError)} <Link to="/orders" className="font-semibold underline">{t.form.back}</Link></p>}
       {isEditing && order.data && !editAllowed && (
         <div role="alert" className="rounded-xl border bg-card p-5 text-sm">
@@ -232,6 +248,41 @@ function OrderFormContent({ id }: { id?: string }) {
                 <div className="hidden items-end text-xs text-muted-foreground sm:flex"><CalendarDays aria-hidden className="mr-2 size-4" />{t.form.deliveryDate}</div>
               </div>
 
+              <div className="grid gap-4 sm:grid-cols-2">
+                {draft.fulfillmentType === "DELIVERY" && (
+                  <Field id="order-delivery-fee" label={t.form.deliveryFee} hint={t.form.deliveryFeeHint} error={fieldErrors.deliveryFee}>
+                    <div className="relative">
+                      <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
+                      <Input
+                        id="order-delivery-fee"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        placeholder="0,00"
+                        value={draft.deliveryFee}
+                        onChange={(event) => updateDraft("deliveryFee", event.currentTarget.value)}
+                        aria-invalid={Boolean(fieldErrors.deliveryFee)}
+                        className="h-12 rounded-xl border-0 bg-[#f5f3f0] pl-10"
+                      />
+                    </div>
+                  </Field>
+                )}
+                <Field id="order-discount" label={t.form.discount} hint={t.form.discountHint} error={fieldErrors.discount}>
+                  <div className="relative">
+                    <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">R$</span>
+                    <Input
+                      id="order-discount"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      placeholder="0,00"
+                      value={draft.discount}
+                      onChange={(event) => updateDraft("discount", event.currentTarget.value)}
+                      aria-invalid={Boolean(fieldErrors.discount)}
+                      className="h-12 rounded-xl border-0 bg-[#f5f3f0] pl-10"
+                    />
+                  </div>
+                </Field>
+              </div>
+
               <Field id="order-notes" label={t.form.notes} error={fieldErrors.notes}>
                 <textarea
                   id="order-notes"
@@ -303,6 +354,26 @@ function OrderFormContent({ id }: { id?: string }) {
             <Card className="flex flex-col gap-4 rounded-2xl border-0 p-5 shadow-sm sm:p-6 lg:sticky lg:top-20">
               <h2 className="font-display text-lg font-bold">{t.form.total}</h2>
               {simulation.isFetching && <p role="status" className="text-sm text-muted-foreground">{messages.loading}</p>}
+              {simulated && (simulated.deliveryFee > 0 || simulated.discount > 0) && (
+                <div className="flex flex-col gap-1.5 border-b pb-3 text-sm">
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>{t.form.subtotal}</span>
+                    <span className="font-medium text-foreground">{formatMoney(simulated.subtotalAmount)}</span>
+                  </div>
+                  {simulated.deliveryFee > 0 && (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>{t.form.deliveryFee}</span>
+                      <span className="font-medium text-foreground">+ {formatMoney(simulated.deliveryFee)}</span>
+                    </div>
+                  )}
+                  {simulated.discount > 0 && (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>{t.form.discount}</span>
+                      <span className="font-medium text-emerald-700">− {formatMoney(simulated.discount)}</span>
+                    </div>
+                  )}
+                </div>
+              )}
               <p className="font-display text-3xl font-bold text-primary">{simulated ? formatMoney(simulated.totalAmount) : "—"}</p>
               {simulated && (
                 <p className="rounded-lg bg-[#fbf8f6] px-3 py-2 text-sm text-muted-foreground">
