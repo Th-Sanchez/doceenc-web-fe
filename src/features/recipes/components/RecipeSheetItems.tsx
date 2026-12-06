@@ -12,7 +12,7 @@ function StatusBadge({ active }: { active: boolean }) {
     <span
       className={cn(
         "inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase",
-        active ? "bg-[#d9eee5] text-[#00523b]" : "border border-amber-300 bg-amber-50 text-amber-800",
+        active ? "bg-[#d9eee5] text-[#2a6f52]" : "border border-amber-300 bg-amber-50 text-amber-800",
       )}
     >
       {active ? t.active : t.archived}
@@ -36,7 +36,7 @@ export function RecipeSheetTable({ items }: { items: Item[] }) {
   return (
     <div className="overflow-x-auto rounded-xl border">
       <table className="w-full table-fixed text-left text-sm">
-        <thead className="border-b bg-[#fbf9f6] text-[10px] uppercase tracking-wide text-muted-foreground">
+        <thead className="border-b bg-[#faf9f6] text-[10px] uppercase tracking-wide text-muted-foreground">
           <tr>
             <th scope="col" className="w-[30%] px-2 py-3 font-semibold">{t.columns.ingredient}</th>
             <th scope="col" className="w-[16%] px-2 py-3 font-semibold">{t.columns.quantity}</th>
@@ -80,7 +80,7 @@ export function RecipeSheetList({ items }: { items: Item[] }) {
             <Name item={item} />
             <StatusBadge active={item.ingredient.active} />
           </div>
-          <div className="flex items-end justify-between gap-3 rounded-lg bg-[#f5f3f0] p-2 text-xs">
+          <div className="flex items-end justify-between gap-3 rounded-lg bg-[#efece6] p-2 text-xs">
             <div>
               <p className="text-muted-foreground">{formatQuantity(item.quantity, item.ingredient.baseUnit)}</p>
               <p className="text-muted-foreground">{formatUnitCost(item.ingredient.unitPrice, item.ingredient.baseUnit)}</p>

@@ -7,6 +7,11 @@
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-sand: var(--sand);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
@@ -20,18 +25,23 @@
 }
 
 :root {
-  --background: oklch(0.985 0.004 80);
-  --foreground: oklch(0.24 0.02 40);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.02 40);
-  --primary: oklch(0.52 0.15 12);
-  --primary-foreground: oklch(0.985 0.004 80);
-  --muted: oklch(0.955 0.008 80);
-  --muted-foreground: oklch(0.5 0.02 50);
-  --destructive: oklch(0.53 0.2 27);
-  --border: oklch(0.9 0.01 70);
-  --input: oklch(0.88 0.01 70);
-  --ring: oklch(0.52 0.15 12);
+  --background: #faf9f6;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --primary: #1c1917;
+  --primary-foreground: #ffffff;
+  --accent: #b85d3b;
+  --accent-foreground: #ffffff;
+  --sand: #f4e9e1;
+  --sage: #2a6f52;
+  --sage-soft: #e7f3ee;
+  --muted: #efece6;
+  --muted-foreground: #6e625b;
+  --destructive: #b42318;
+  --border: #ece7e1;
+  --input: #e5dfd8;
+  --ring: #b85d3b;
   font-family: "Plus Jakarta Sans", sans-serif;
 }
 

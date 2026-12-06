@@ -163,7 +163,7 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
   });
 
   const itemsError = errors.items?.root?.message ?? errors.items?.message;
-  const fieldClass = "h-10 rounded-xl border-0 bg-[#f5f3f0] text-sm sm:h-[50px]";
+  const fieldClass = "h-10 rounded-xl border-0 bg-[#efece6] text-sm sm:h-[50px]";
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 sm:gap-5">
@@ -179,7 +179,7 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
       {!isDesktop && (
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold">{t.basicsTitle}</h2>
-          <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-[10px] font-semibold text-primary">
+          <span className="rounded-full bg-[#f4e9e1] px-2.5 py-1 text-[10px] font-semibold text-primary">
             {recipe ? t.editing : t.creation}
           </span>
         </div>
@@ -188,7 +188,7 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
       <form onSubmit={submit} noValidate className="flex flex-col gap-3 sm:gap-5">
         <div className="grid gap-3 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           <div className="flex flex-col gap-3 sm:gap-5">
-            <section className="flex flex-col gap-4 rounded-2xl border border-[#eee8e5] bg-card p-3 shadow-sm sm:gap-5 sm:p-5">
+            <section className="flex flex-col gap-4 rounded-2xl border border-[#ece7e1] bg-card p-3 shadow-sm sm:gap-5 sm:p-5">
               <div>
                 <h2 className="text-base font-semibold">{t.basicsTitle}</h2>
                 <p className="text-xs text-muted-foreground">{t.basicsDescription}</p>
@@ -258,7 +258,7 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
                     </span>
                   )}
                   {!recipe && (
-                    <fieldset className="grid grid-cols-3 gap-0.5 rounded-xl bg-[#f5f3f0] p-1">
+                    <fieldset className="grid grid-cols-3 gap-0.5 rounded-xl bg-[#efece6] p-1">
                       <legend className="sr-only">{t.yieldUnit}</legend>
                       {BASE_UNITS.map((option) => (
                         <label key={option} className="cursor-pointer">
@@ -296,7 +296,7 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
                       {...fieldProps("prepTimeMinutes", errors.prepTimeMinutes?.message)}
                       {...register("prepTimeMinutes")}
                     />
-                    <fieldset className="grid grid-cols-2 gap-0.5 rounded-xl bg-[#f5f3f0] p-1">
+                    <fieldset className="grid grid-cols-2 gap-0.5 rounded-xl bg-[#efece6] p-1">
                       <legend className="sr-only">{t.prepUnitLabel}</legend>
                       {PREP_TIME_UNITS.map((option) => (
                         <label key={option} className="cursor-pointer">
@@ -327,7 +327,7 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
                 <h2 id="items-title" className="text-base font-semibold">
                   {t.itemsTitle}
                 </h2>
-                <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-xs font-semibold text-[#765d58]">
+                <span className="rounded-full bg-[#f4e9e1] px-2.5 py-1 text-xs font-semibold text-[#6e625b]">
                   {t.itemCount(fields.length)}
                 </span>
               </div>
@@ -391,7 +391,7 @@ export function RecipeForm({ recipe, pending, submitLabel, onSubmit }: Props) {
           </Button>
           <Link
             to="/recipes"
-            className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#f9d8d2] px-4 text-sm font-medium text-[#765d58] hover:bg-[#f4cec7] sm:w-auto"
+            className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#f4e9e1] px-4 text-sm font-medium text-[#6e625b] hover:bg-[#f4cec7] sm:w-auto"
           >
             {messages.form.cancel}
           </Link>

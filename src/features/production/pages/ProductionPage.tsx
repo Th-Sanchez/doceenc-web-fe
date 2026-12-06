@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { messageForError, messages } from "@/i18n/messages";
+import { OrdersPillarNav } from "@/layout/PillarNav";
 import { formatBatchUnits, formatDate, formatDuration, formatMoney, formatQuantity } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -88,7 +89,7 @@ function ProduceView({ plan }: { plan: ProductionPlan }) {
             </h2>
             <p className="text-xs text-muted-foreground">{t.recipes.subtitle}</p>
           </div>
-          <span className="rounded-full bg-[#f5f3f0] px-2.5 py-1 text-xs font-semibold text-foreground">
+          <span className="rounded-full bg-[#efece6] px-2.5 py-1 text-xs font-semibold text-foreground">
             {plan.recipes.length}
           </span>
         </div>
@@ -119,7 +120,7 @@ function ProduceView({ plan }: { plan: ProductionPlan }) {
                   </p>
                 </div>
 
-                <span className="rounded-full bg-[#f9d8d2] px-3 py-1 text-xs font-bold text-primary">
+                <span className="rounded-full bg-[#f4e9e1] px-3 py-1 text-xs font-bold text-[#b85d3b]">
                   {t.recipes.wholeBatches(recipe.wholeBatches)}
                 </span>
               </div>
@@ -147,7 +148,7 @@ function ProduceView({ plan }: { plan: ProductionPlan }) {
             </h2>
             <p className="text-xs text-muted-foreground">{t.products.subtitle}</p>
           </div>
-          <span className="rounded-full bg-[#f5f3f0] px-2.5 py-1 text-xs font-semibold text-foreground">
+          <span className="rounded-full bg-[#efece6] px-2.5 py-1 text-xs font-semibold text-foreground">
             {plan.products.length}
           </span>
         </div>
@@ -173,7 +174,7 @@ function ProduceView({ plan }: { plan: ProductionPlan }) {
                   {product.recipeName} · {t.products.ordersCount(product.ordersCount)}
                 </p>
               </div>
-              <span className="shrink-0 rounded-xl bg-[#f5f3f0] px-3 py-1.5 font-display text-base font-bold text-foreground">
+              <span className="shrink-0 rounded-xl bg-[#efece6] px-3 py-1.5 font-display text-base font-bold text-foreground">
                 {product.totalQuantity}×
               </span>
             </li>
@@ -204,7 +205,7 @@ function ShoppingRow({
           onClick={() => onToggle(item.ingredientId)}
           className={cn(
             "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            checked ? "border-primary bg-primary text-primary-foreground" : "border-[#d8ccc9] bg-background",
+            checked ? "border-primary bg-primary text-primary-foreground" : "border-[#d8cfc6] bg-background",
           )}
         >
           {checked && <Check aria-hidden className="size-3.5" />}
@@ -226,7 +227,7 @@ function ShoppingRow({
               )}
             </div>
 
-            <span className="rounded-full bg-[#f5f3f0] px-2.5 py-0.5 text-xs font-bold text-foreground">
+            <span className="rounded-full bg-[#efece6] px-2.5 py-0.5 text-xs font-bold text-foreground">
               {t.shopping.packages(item.packagesToBuy, formatQuantity(item.packageQuantity, item.baseUnit))}
             </span>
           </div>
@@ -302,7 +303,7 @@ function ShoppingView({
         {groups.map((group) => (
           <div key={group.categoryName} className="flex flex-col gap-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{group.categoryName}</h3>
-            <ul className="divide-y rounded-xl border bg-[#fcfaf8] px-3.5 py-1">
+            <ul className="divide-y rounded-xl border bg-[#faf9f6] px-3.5 py-1">
               {group.items.map((item) => (
                 <ShoppingRow
                   key={item.ingredientId}
@@ -382,6 +383,8 @@ export function ProductionPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      <OrdersPillarNav />
+
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{t.title}</h1>
@@ -410,7 +413,7 @@ export function ProductionPage() {
               aria-label={t.filters.from}
               value={from}
               onChange={(event) => updateParams({ from: event.currentTarget.value })}
-              className="rounded-xl bg-[#f5f3f0]"
+              className="rounded-xl bg-[#efece6]"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
@@ -420,10 +423,10 @@ export function ProductionPage() {
               aria-label={t.filters.to}
               value={to}
               onChange={(event) => updateParams({ to: event.currentTarget.value })}
-              className="rounded-xl bg-[#f5f3f0]"
+              className="rounded-xl bg-[#efece6]"
             />
           </label>
-          <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-xl bg-[#f5f3f0] px-3 text-sm font-medium text-foreground">
+          <label className="flex h-10 cursor-pointer items-center gap-2.5 rounded-xl bg-[#efece6] px-3 text-sm font-medium text-foreground">
             <Switch
               checked={includePending}
               onCheckedChange={(checked) => updateParams({ includePending: checked })}

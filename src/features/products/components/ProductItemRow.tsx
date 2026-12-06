@@ -61,7 +61,7 @@ export function ProductItemRow({ index, info, quantityProps, error, cost, onRemo
 
       {info && <p className="mt-1 text-xs text-muted-foreground">{t.baseCost(formatUnitCost(info.unitPrice, info.baseUnit))}</p>}
 
-      <div className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-[#f5f3f0] p-2">
+      <div className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-[#efece6] p-2">
         <label htmlFor={inputId} className="flex items-center gap-2 text-xs text-muted-foreground">
           {t.itemQuantityLabel}
           <Input

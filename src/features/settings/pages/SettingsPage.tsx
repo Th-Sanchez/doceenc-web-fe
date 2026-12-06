@@ -11,6 +11,7 @@ import { Field } from "@/components/ui/field";
 import { fieldProps } from "@/components/ui/field-props";
 import { Input } from "@/components/ui/input";
 import { messages } from "@/i18n/messages";
+import { FinancePillarNav } from "@/layout/PillarNav";
 import { toInputText } from "@/lib/decimal";
 import { applyServerError, type ServerErrorMapping } from "@/lib/form-errors";
 import { useSettings, useUpdateSettings } from "../queries";
@@ -38,7 +39,7 @@ function PercentInput({ id, error, ...rest }: { id: string; error?: string } & C
       <Input
         inputMode="decimal"
         autoComplete="off"
-        className="h-10 rounded-xl border-0 bg-[#f5f3f0] pr-9 text-sm sm:h-[50px]"
+        className="h-10 rounded-xl border-0 bg-[#efece6] pr-9 text-sm sm:h-[50px]"
         {...fieldProps(id, error)}
         {...rest}
       />
@@ -81,7 +82,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <section className="flex flex-col gap-4 rounded-2xl border border-[#eee8e5] bg-card p-4 shadow-sm sm:gap-5 sm:p-5">
+      <section className="flex flex-col gap-4 rounded-2xl border border-[#ece7e1] bg-card p-4 shadow-sm sm:gap-5 sm:p-5">
         <div>
           <h2 className="text-base font-semibold">{t.targetsTitle}</h2>
           <p className="text-xs text-muted-foreground">{t.targetsDescription}</p>
@@ -97,7 +98,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
         </div>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-[#eee8e5] bg-card p-4 shadow-sm sm:gap-5 sm:p-5">
+      <section className="flex flex-col gap-4 rounded-2xl border border-[#ece7e1] bg-card p-4 shadow-sm sm:gap-5 sm:p-5">
         <div>
           <h2 className="text-base font-semibold">{t.laborTitle}</h2>
           <p className="text-xs text-muted-foreground">{t.laborDescription}</p>
@@ -118,7 +119,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
               <Input
                 inputMode="decimal"
                 autoComplete="off"
-                className="h-10 rounded-xl border-0 bg-[#f5f3f0] pl-10 pr-12 text-sm sm:h-[50px]"
+                className="h-10 rounded-xl border-0 bg-[#efece6] pl-10 pr-12 text-sm sm:h-[50px]"
                 {...fieldProps("hourlyLaborRate", errors.hourlyLaborRate?.message)}
                 {...register("hourlyLaborRate", clearSaved)}
               />
@@ -138,7 +139,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
         </p>
       )}
       {saved && (
-        <p role="status" className="text-sm font-medium text-[#00523b]">
+        <p role="status" className="text-sm font-medium text-[#2a6f52]">
           {t.saved}
         </p>
       )}
@@ -209,7 +210,7 @@ function ChangePasswordCard() {
   });
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-2xl border border-[#eee8e5] bg-card p-4 shadow-sm sm:gap-5 sm:p-5">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-2xl border border-[#ece7e1] bg-card p-4 shadow-sm sm:gap-5 sm:p-5">
       <div>
         <h2 className="text-base font-semibold">{t.password.title}</h2>
         <p className="text-xs text-muted-foreground">{t.password.description}</p>
@@ -220,7 +221,7 @@ function ChangePasswordCard() {
           <Input
             type="password"
             autoComplete="current-password"
-            className="h-10 rounded-xl border-0 bg-[#f5f3f0] text-sm sm:h-[50px]"
+            className="h-10 rounded-xl border-0 bg-[#efece6] text-sm sm:h-[50px]"
             {...fieldProps("currentPassword", errors.currentPassword?.message)}
             {...register("currentPassword")}
           />
@@ -230,7 +231,7 @@ function ChangePasswordCard() {
           <Input
             type="password"
             autoComplete="new-password"
-            className="h-10 rounded-xl border-0 bg-[#f5f3f0] text-sm sm:h-[50px]"
+            className="h-10 rounded-xl border-0 bg-[#efece6] text-sm sm:h-[50px]"
             {...fieldProps("newPassword", errors.newPassword?.message)}
             {...register("newPassword")}
           />
@@ -239,7 +240,7 @@ function ChangePasswordCard() {
           <Input
             type="password"
             autoComplete="new-password"
-            className="h-10 rounded-xl border-0 bg-[#f5f3f0] text-sm sm:h-[50px]"
+            className="h-10 rounded-xl border-0 bg-[#efece6] text-sm sm:h-[50px]"
             {...fieldProps("confirmPassword", errors.confirmPassword?.message)}
             {...register("confirmPassword")}
           />
@@ -267,8 +268,10 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 sm:gap-6">
-      <header className="hidden flex-col gap-1 lg:flex">
-        <h1 className="font-display text-3xl font-bold">{t.title}</h1>
+      <FinancePillarNav />
+
+      <header className="flex flex-col gap-1">
+        <h1 className="font-display text-2xl font-bold lg:text-3xl">{t.title}</h1>
         <p className="text-sm text-muted-foreground">{t.subtitle}</p>
       </header>
 

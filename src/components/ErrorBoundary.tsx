@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.hasError) return this.props.children;
     const t = messages.errorBoundary;
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#fbf9f6] p-6">
+      <main className="flex min-h-screen items-center justify-center bg-[#faf9f6] p-6">
         <div role="alert" className="flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border bg-card p-8 text-center shadow-sm">
           <h1 className="font-display text-2xl font-bold text-primary">{t.title}</h1>
           <p className="text-sm text-muted-foreground">{t.description}</p>

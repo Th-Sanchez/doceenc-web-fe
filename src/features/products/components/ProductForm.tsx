@@ -186,7 +186,7 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
   });
 
   const itemsError = errors.items?.root?.message ?? errors.items?.message;
-  const fieldClass = "h-10 rounded-xl border-0 bg-[#f5f3f0] text-sm sm:h-[50px]";
+  const fieldClass = "h-10 rounded-xl border-0 bg-[#efece6] text-sm sm:h-[50px]";
   const unitLabel = selectedRecipe ? messages.units[selectedRecipe.yieldUnit] : null;
   const isBatchMode = recipeQuantityMode === "BATCH";
   const quantitySuffix = isBatchMode ? t.batchSuffix : unitLabel;
@@ -205,7 +205,7 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
       <form onSubmit={submit} noValidate className="flex flex-col gap-3 sm:gap-5">
         <div className="grid gap-3 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
           <div className="flex flex-col gap-3 sm:gap-5">
-            <section className="flex flex-col gap-4 rounded-2xl border border-[#eee8e5] bg-card p-3 shadow-sm sm:gap-5 sm:p-5">
+            <section className="flex flex-col gap-4 rounded-2xl border border-[#ece7e1] bg-card p-3 shadow-sm sm:gap-5 sm:p-5">
               <div>
                 <h2 className="text-base font-semibold">{t.basicsTitle}</h2>
                 <p className="text-xs text-muted-foreground">{t.basicsDescription}</p>
@@ -291,7 +291,7 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
 
               <fieldset className="flex flex-col gap-1.5">
                 <legend className="text-xs font-medium text-muted-foreground">{t.quantityModeLabel}</legend>
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#f5f3f0] p-1">
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#efece6] p-1">
                   {RECIPE_QUANTITY_MODES.map((option) => (
                     <label key={option} className="cursor-pointer">
                       <input type="radio" value={option} className="peer sr-only" {...register("recipeQuantityMode")} />
@@ -342,7 +342,7 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
                   </h2>
                   <p className="text-xs text-muted-foreground">{t.extrasDescription}</p>
                 </div>
-                <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-xs font-semibold text-[#765d58]">
+                <span className="rounded-full bg-[#f4e9e1] px-2.5 py-1 text-xs font-semibold text-[#6e625b]">
                   {t.extrasCount(fields.length)}
                 </span>
               </div>
@@ -424,7 +424,7 @@ export function ProductForm({ product, pending, submitLabel, onSubmit }: Props) 
           </Button>
           <Link
             to="/products"
-            className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#f9d8d2] px-4 text-sm font-medium text-[#765d58] hover:bg-[#f4cec7] sm:w-auto"
+            className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#f4e9e1] px-4 text-sm font-medium text-[#6e625b] hover:bg-[#f4cec7] sm:w-auto"
           >
             {messages.form.cancel}
           </Link>

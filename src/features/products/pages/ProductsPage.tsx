@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { StatusSwitch } from "@/features/recipes/components/StatusSwitch";
 import { messageForError, messages } from "@/i18n/messages";
+import { KitchenChainNav } from "@/layout/PillarNav";
 import { cn } from "@/lib/utils";
 import {
   filterProducts,
@@ -86,18 +87,20 @@ export function ProductsPage() {
           <div className="flex items-center gap-3">
             <h1 className="font-display text-2xl font-bold lg:text-3xl">{t.title}</h1>
             {all && (
-              <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-xs font-semibold text-[#765d58]">
+              <span className="rounded-full bg-[#f4e9e1] px-2.5 py-1 text-xs font-semibold text-[#b85d3b]">
                 {t.count(activeCount)}
               </span>
             )}
           </div>
           <p className="hidden text-sm text-muted-foreground lg:block">{t.subtitle}</p>
         </div>
-        <Link to="/products/new" className={cn(buttonVariants(), "hidden lg:inline-flex")}>
+        <Link to="/products/new" className={cn(buttonVariants(), "rounded-xl")}>
           <Plus aria-hidden className="size-4" />
           {t.new}
         </Link>
       </header>
+
+      <KitchenChainNav active="products" counts={all ? { products: activeCount } : undefined} />
 
       {products.isPending && <ListSkeleton />}
 
@@ -205,10 +208,6 @@ export function ProductsPage() {
       )}
 
       <ArchiveProductDialog product={toArchive} onClose={() => setToArchive(null)} />
-      <Link to="/products/new" className={cn(buttonVariants(), "fixed bottom-19 right-4 z-20 shadow-lg lg:hidden")}>
-        <Plus aria-hidden className="size-4" />
-        {t.new}
-      </Link>
     </div>
   );
 }

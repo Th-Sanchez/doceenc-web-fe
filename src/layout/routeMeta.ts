@@ -98,13 +98,9 @@ const routes: RouteMeta[] = [
     mobileSection: messages.nav.orders,
     form: { title: messages.orders.detail.title, backTo: "/orders" },
   },
-  { pattern: "/production", section: messages.nav.production, mobileSection: messages.nav.production },
-  { pattern: "/reports", section: messages.nav.reports, mobileSection: messages.nav.reports },
-  {
-    pattern: "/settings",
-    section: messages.nav.settings,
-    form: { title: messages.settings.title, backTo: "/" },
-  },
+  { pattern: "/production", section: messages.nav.production, mobileSection: messages.nav.orders },
+  { pattern: "/reports", section: messages.nav.finance, mobileSection: messages.nav.finance },
+  { pattern: "/settings", section: messages.nav.settings, mobileSection: messages.nav.finance },
 ];
 
 export function routeMetaFor(pathname: string): RouteMeta | null {

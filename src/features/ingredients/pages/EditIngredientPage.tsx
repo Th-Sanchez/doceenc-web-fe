@@ -101,7 +101,7 @@ function EditIngredientForm({ ingredient }: { ingredient: Ingredient }) {
           <p className="text-xs text-muted-foreground">{t.unitLocked}</p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f9d8d2]/40 p-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f4e9e1]/40 p-3 text-sm">
           <p>
             <span className="font-medium">{t.currentPrice}: </span>
             {formatMoney(ingredient.packagePrice)} / {formatQuantity(ingredient.packageQuantity, ingredient.baseUnit)} •{" "}

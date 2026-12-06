@@ -49,7 +49,7 @@ function PriceHistory({ ingredient }: { ingredient: Ingredient }) {
             <span className="flex items-center gap-2">
               {formatDate(entry.purchasedOn)}
               {index === 0 && (
-                <span className="rounded bg-[#f9d8d2] px-1.5 py-0.5 text-[10px] font-semibold text-[#765d58]">{t.current}</span>
+                <span className="rounded bg-[#f4e9e1] px-1.5 py-0.5 text-[10px] font-semibold text-[#6e625b]">{t.current}</span>
               )}
             </span>
             <span className="text-muted-foreground">
@@ -122,7 +122,7 @@ function AdjustPriceForm({ ingredient }: { ingredient: Ingredient }) {
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#f9d8d2]/40 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#f4e9e1]/40 p-4">
         <div>
           <p className="text-xs text-muted-foreground">{t.currentCost}</p>
           <p className="text-2xl font-bold text-primary">{formatUnitCost(ingredient.unitPrice, ingredient.baseUnit)}</p>

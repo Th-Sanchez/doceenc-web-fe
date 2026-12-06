@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { messageForError, messages } from "@/i18n/messages";
+import { KitchenChainNav } from "@/layout/PillarNav";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import { ArchiveDialog } from "../components/ArchiveDialog";
@@ -78,16 +79,18 @@ export function IngredientsPage() {
         <div className="flex items-center gap-3">
           <h1 className="font-display text-2xl font-bold text-primary lg:text-3xl">{t.title}</h1>
           {all && (
-            <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-xs font-semibold text-[#765d58]">
+            <span className="rounded-full bg-[#f4e9e1] px-2.5 py-1 text-xs font-semibold text-[#b85d3b]">
               {t.count(activeCount)}
             </span>
           )}
         </div>
-        <Link to="/ingredients/new" className={cn(buttonVariants(), "hidden lg:inline-flex")}>
+        <Link to="/ingredients/new" className={cn(buttonVariants(), "rounded-xl")}>
           <Plus aria-hidden className="size-4" />
           {t.new}
         </Link>
       </header>
+
+      <KitchenChainNav active="ingredients" counts={all ? { ingredients: activeCount } : undefined} />
 
       {ingredients.isPending && <ListSkeleton />}
 
@@ -211,10 +214,6 @@ export function IngredientsPage() {
 
       <ArchiveDialog ingredient={toArchive} onClose={() => setToArchive(null)} />
       <CategoriesDialog open={categoriesOpen} onOpenChange={setCategoriesOpen} />
-      <Link to="/ingredients/new" className={cn(buttonVariants(), "fixed bottom-[76px] right-4 z-20 shadow-lg lg:hidden")}>
-        <Plus aria-hidden className="size-4" />
-        {t.new}
-      </Link>
     </div>
   );
 }

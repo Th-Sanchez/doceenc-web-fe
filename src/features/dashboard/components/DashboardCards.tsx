@@ -19,10 +19,10 @@ const tones: Record<Tone, string> = {
 };
 
 function CardShell({ className, to, children }: { className?: string; to?: string; children: React.ReactNode }) {
-  const base = "rounded-xl border-0 p-4 shadow-sm";
+  const base = "rounded-2xl border border-[#ece7e1] p-4 shadow-sm";
   if (!to) return <Card className={cn(base, className)}>{children}</Card>;
   return (
-    <Card className={cn(base, "transition-colors hover:bg-[#fdfaf8]", className)}>
+    <Card className={cn(base, "transition-colors hover:bg-[#faf9f6]", className)}>
       <Link to={to} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {children}
       </Link>
@@ -37,7 +37,7 @@ function StatCard({ className, icon: Icon, title, value, caption, tone = "neutra
     <CardShell className={className} to={to}>
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{title}</h2>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#f9d8d2] text-primary">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#f4e9e1] text-[#b85d3b]">
           <Icon aria-hidden className="size-4" />
         </span>
       </div>
@@ -93,14 +93,14 @@ export function DashboardCards({ data }: { data: Dashboard }) {
               </div>
             </div>
             {today.orders.length > 0 && (
-              <span className="rounded-full bg-[#f9d8d2] px-3 py-1 text-xs font-semibold text-primary">
+              <span className="rounded-full bg-[#f4e9e1] px-3 py-1 text-xs font-semibold text-[#b85d3b]">
                 {messages.dashboard.orders(today.orders.length)}
               </span>
             )}
           </div>
 
           {today.orders.length === 0 ? (
-            <p className="mt-4 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t.today.empty}</p>
+            <p className="mt-4 rounded-xl border border-dashed border-[#d8cfc6] p-6 text-center text-sm text-muted-foreground">{t.today.empty}</p>
           ) : (
             <ul className="mt-4 flex flex-col gap-2">
               {today.orders.map((order) => (
@@ -108,9 +108,9 @@ export function DashboardCards({ data }: { data: Dashboard }) {
                   <Link
                     to={`/orders/${order.id}`}
                     aria-label={t.today.open(order.orderNumber)}
-                    className="flex items-center gap-3 rounded-xl bg-[#f5f2ef] p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex items-center gap-3 rounded-xl bg-[#faf9f6] border border-[#ece7e1] p-3 transition-colors hover:bg-[#f4e9e1]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="rounded-lg bg-[#e9e4df] px-2 py-1 text-xs font-bold text-primary">#{order.orderNumber}</span>
+                    <span className="rounded-lg bg-[#efece6] px-2 py-1 text-xs font-bold text-primary">#{order.orderNumber}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{order.customerName}</span>
                       <span className="text-xs text-muted-foreground">{messages.orders.fulfillment[order.fulfillmentType]}</span>
@@ -122,7 +122,7 @@ export function DashboardCards({ data }: { data: Dashboard }) {
                     <span
                       className={cn(
                         "shrink-0 rounded-full px-3 py-1 text-xs font-semibold",
-                        order.balance === 0 ? "bg-emerald-100 text-emerald-800" : "bg-[#fdecea] text-destructive",
+                        order.balance === 0 ? "bg-[#e7f3ee] text-[#2a6f52]" : "bg-[#fdecea] text-destructive",
                       )}
                     >
                       {order.balance === 0 ? t.today.paid : t.today.missing(formatMoney(order.balance))}
@@ -155,7 +155,7 @@ export function DashboardCards({ data }: { data: Dashboard }) {
       <CardShell className="order-6 col-span-2 lg:order-3 lg:col-span-2">
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.receivable.title}</h2>
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#f9d8d2] text-primary">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#f4e9e1] text-[#b85d3b]">
             <Banknote aria-hidden className="size-4" />
           </span>
         </div>

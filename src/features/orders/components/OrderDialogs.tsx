@@ -182,7 +182,7 @@ export function RecordPaymentDialog({ order, open, onOpenChange }: { order: Orde
             <DialogTitle>{t.payment.title}</DialogTitle>
             <DialogDescription className="mt-1">{t.payment.description}</DialogDescription>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#fbf8f6] p-3 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#faf9f6] p-3 text-sm text-muted-foreground">
             <span>{t.payment.remaining(formatMoney(balance))}</span>
             {balance > 0 && (
               <Button

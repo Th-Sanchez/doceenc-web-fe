@@ -6,6 +6,7 @@ import { Chip } from "@/components/Chip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { messageForError, messages } from "@/i18n/messages";
+import { FinancePillarNav } from "@/layout/PillarNav";
 import { formatMoney, formatPercent } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { downloadReportCsv, formatYearMonth, reportRangeForPreset, type ReportPreset } from "../export";
@@ -32,9 +33,9 @@ function SummaryCards({ report }: { report: FinancialReport }) {
       <div className="rounded-2xl border bg-card p-4 shadow-sm">
         <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
           <span>{t.summary.grossProfit}</span>
-          <Percent aria-hidden className="size-4 text-emerald-700" />
+          <Percent aria-hidden className="size-4 text-[#2a6f52]" />
         </div>
-        <p className="mt-2 font-display text-2xl font-bold text-emerald-800">{formatMoney(summary.grossProfit)}</p>
+        <p className="mt-2 font-display text-2xl font-bold text-[#2a6f52]">{formatMoney(summary.grossProfit)}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {t.summary.marginAndCost(formatPercent(summary.marginPercent), formatMoney(summary.estimatedCost))}
         </p>
@@ -86,7 +87,7 @@ function MonthlySection({ report }: { report: FinancialReport }) {
                   <div
                     title={`${t.monthly.revenue}: ${formatMoney(point.revenue)}`}
                     style={{ height: `${revHeight}px` }}
-                    className="w-4 rounded-t-md bg-[#f9d8d2] transition-all sm:w-5"
+                    className="w-4 rounded-t-md bg-[#b85d3b] transition-all sm:w-5"
                   />
                   <div
                     title={`${t.monthly.profit}: ${formatMoney(point.grossProfit)}`}
@@ -120,7 +121,7 @@ function MonthlySection({ report }: { report: FinancialReport }) {
                 <td className="px-3 py-2.5 text-right text-muted-foreground">{point.ordersCount}</td>
                 <td className="px-3 py-2.5 text-right font-medium">{formatMoney(point.revenue)}</td>
                 <td className="px-3 py-2.5 text-right text-muted-foreground">{formatMoney(point.estimatedCost)}</td>
-                <td className="px-3 py-2.5 text-right font-semibold text-emerald-800">{formatMoney(point.grossProfit)}</td>
+                <td className="px-3 py-2.5 text-right font-semibold text-[#2a6f52]">{formatMoney(point.grossProfit)}</td>
                 <td className="py-2.5 pl-3 text-right font-medium text-primary">{formatMoney(point.cashReceived)}</td>
               </tr>
             ))}
@@ -167,6 +168,8 @@ export function ReportsPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      <FinancePillarNav />
+
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{t.title}</h1>
@@ -202,7 +205,7 @@ export function ReportsPage() {
               aria-label={t.filters.from}
               value={from}
               onChange={(event) => updateRange(event.currentTarget.value, to)}
-              className="rounded-xl bg-[#f5f3f0]"
+              className="rounded-xl bg-[#efece6]"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
@@ -212,7 +215,7 @@ export function ReportsPage() {
               aria-label={t.filters.to}
               value={to}
               onChange={(event) => updateRange(from, event.currentTarget.value)}
-              className="rounded-xl bg-[#f5f3f0]"
+              className="rounded-xl bg-[#efece6]"
             />
           </label>
         </div>
@@ -255,14 +258,14 @@ export function ReportsPage() {
               </div>
               <div className="flex flex-col gap-3">
                 {query.data.channels.map((entry) => (
-                  <div key={entry.channel} className="flex flex-col gap-1.5 rounded-xl bg-[#fbf8f6] p-3">
+                  <div key={entry.channel} className="flex flex-col gap-1.5 rounded-xl bg-[#faf9f6] p-3">
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-semibold">{messages.orders.detail.customerType[entry.channel]}</span>
                       <span className="font-bold">{formatMoney(entry.revenue)}</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-[#eee8e5]">
+                    <div className="h-2 overflow-hidden rounded-full bg-[#ece7e1]">
                       <div
-                        className="h-full rounded-full bg-primary transition-all"
+                        className="h-full rounded-full bg-[#b85d3b] transition-all"
                         style={{ width: `${Math.min(100, Math.max(0, entry.revenueSharePercent))}%` }}
                       />
                     </div>
@@ -270,7 +273,7 @@ export function ReportsPage() {
                       <span>
                         {t.channels.ordersCount(entry.ordersCount)} · {formatPercent(entry.revenueSharePercent)}
                       </span>
-                      <span className="font-medium text-emerald-800">{t.channels.profit(formatMoney(entry.grossProfit))}</span>
+                      <span className="font-medium text-[#2a6f52]">{t.channels.profit(formatMoney(entry.grossProfit))}</span>
                     </div>
                   </div>
                 ))}
@@ -337,7 +340,7 @@ export function ReportsPage() {
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="text-sm font-bold">{formatMoney(product.revenue)}</p>
-                        <p className="text-xs font-medium text-emerald-800">
+                        <p className="text-xs font-medium text-[#2a6f52]">
                           {formatMoney(product.grossProfit)} · {t.topProducts.margin(formatPercent(product.marginPercent))}
                         </p>
                       </div>

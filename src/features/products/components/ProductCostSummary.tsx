@@ -40,14 +40,14 @@ export function ProductCostSummary({ data, complete, isFetching, isError }: Prop
     <section aria-label={t.title} aria-busy={isFetching} className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.title}</h2>
-        <span className="flex items-center gap-1 text-xs text-[#00523b]">
+        <span className="flex items-center gap-1 text-xs text-[#2a6f52]">
           <RefreshCw aria-hidden className={isFetching ? "size-3 animate-spin" : "size-3"} />
           {isFetching ? t.updating : t.live}
         </span>
       </div>
 
       <div aria-live="polite" className="flex flex-col gap-3">
-        <div className="rounded-xl bg-[#f5f3f0] p-3">
+        <div className="rounded-xl bg-[#efece6] p-3">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t.total}</p>
           <p className="text-2xl font-bold text-primary">{data ? formatMoney(data.cost.totalCost) : "—"}</p>
         </div>

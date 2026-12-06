@@ -19,5 +19,10 @@ export function dashboardFixture(overrides: Partial<Dashboard> = {}): Dashboard 
 }
 
 export function mockDashboard(data: Dashboard = dashboardFixture()) {
-  server.use(http.get(`${API}/api/v1/dashboard`, () => HttpResponse.json(data)));
+  server.use(
+    http.get(`${API}/api/v1/dashboard`, () => HttpResponse.json(data)),
+    http.get(`${API}/api/v1/ingredients`, () => HttpResponse.json([])),
+    http.get(`${API}/api/v1/recipes`, () => HttpResponse.json([])),
+    http.get(`${API}/api/v1/products`, () => HttpResponse.json([])),
+  );
 }

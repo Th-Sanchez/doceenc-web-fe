@@ -20,7 +20,7 @@ const t = messages.recipes;
 
 function CategoryTag({ children }: { children: string }) {
   return (
-    <span className="rounded bg-[#efeeeb] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#554245]">
+    <span className="rounded bg-[#efeeeb] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#6e625b]">
       {children}
     </span>
   );
@@ -92,7 +92,7 @@ function RecipeCard({ recipe, onArchive, onRestore, restoring }: ListProps & { r
         <Facts recipe={recipe} />
       </div>
       {warned && <ArchivedIngredientsAlert count={recipe.archivedIngredientCount} />}
-      <dl className="flex flex-col gap-2 rounded-lg bg-[#f5f3f0] p-3 text-sm">
+      <dl className="flex flex-col gap-2 rounded-lg bg-[#efece6] p-3 text-sm">
         <div className="flex items-baseline justify-between gap-3">
           <dt className="text-muted-foreground">{t.batchCost}</dt>
           <dd className="font-bold">{formatMoney(recipe.totalCost)}</dd>

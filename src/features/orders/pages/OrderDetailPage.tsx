@@ -105,7 +105,7 @@ export function OrderDetailPage() {
       <header className="hidden flex-col gap-2 lg:flex">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px]">
           <Link to="/orders" className="font-bold text-muted-foreground">{t.detail.back}</Link>
-          <span aria-hidden className="text-[#dac0c3]">/</span>
+          <span aria-hidden className="text-[#d8cfc6]">/</span>
           <span className="font-bold text-primary">#{value.orderNumber}</span>
         </nav>
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -130,7 +130,7 @@ export function OrderDetailPage() {
           <Card className="flex flex-col gap-4 rounded-2xl border-0 p-5 shadow-sm sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#f9d8d2] text-primary"><UserRound aria-hidden className="size-5" /></span>
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#f4e9e1] text-primary"><UserRound aria-hidden className="size-5" /></span>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.detail.customer}</p>
                   <h2 className="font-display text-lg font-bold">
@@ -141,7 +141,7 @@ export function OrderDetailPage() {
                   {value.customer.storeName && <p className="text-sm text-muted-foreground">{value.customer.storeName}</p>}
                 </div>
               </div>
-              <span className="flex items-center gap-1 rounded-full bg-[#f5f3f0] px-2.5 py-1 text-xs font-semibold">
+              <span className="flex items-center gap-1 rounded-full bg-[#efece6] px-2.5 py-1 text-xs font-semibold">
                 {value.customer.type === "WHOLESALE" ? <Store aria-hidden className="size-3.5" /> : <UserRound aria-hidden className="size-3.5" />}
                 {t.detail.customerType[value.customer.type]}
               </span>
@@ -178,7 +178,7 @@ export function OrderDetailPage() {
               <p className="flex items-center gap-2 text-muted-foreground"><CalendarDays aria-hidden className="size-4 shrink-0" />{value.deliveryDate ? formatDate(value.deliveryDate) : "—"}</p>
               {value.priceChannel && <p className="flex items-center gap-2 text-muted-foreground"><ReceiptText aria-hidden className="size-4 shrink-0" />{t.detail.priceChannel}: {t.detail.customerType[value.priceChannel]}</p>}
             </div>
-            {value.notes && <div className="rounded-lg bg-[#fbf8f6] p-3"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.detail.notes}</p><p className="mt-1 whitespace-pre-wrap text-sm">{value.notes}</p></div>}
+            {value.notes && <div className="rounded-lg bg-[#faf9f6] p-3"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.detail.notes}</p><p className="mt-1 whitespace-pre-wrap text-sm">{value.notes}</p></div>}
           </Card>
 
           <Card className="rounded-2xl border-0 p-5 shadow-sm sm:p-6">

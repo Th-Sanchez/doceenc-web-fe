@@ -93,13 +93,13 @@ function RecipeSheet({ recipe }: { recipe: Recipe }) {
       <header className="flex flex-wrap items-start justify-between gap-3 rounded-xl border bg-card p-4 shadow-sm">
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-center gap-2">
-            <span className="rounded bg-[#efeeeb] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#554245]">
+            <span className="rounded bg-[#efeeeb] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#6e625b]">
               {recipe.category.name}
             </span>
             <span
               className={cn(
                 "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase",
-                recipe.active ? "bg-[#d9eee5] text-[#00523b]" : "border border-amber-300 bg-amber-50 text-amber-800",
+                recipe.active ? "bg-[#d9eee5] text-[#2a6f52]" : "border border-amber-300 bg-amber-50 text-amber-800",
               )}
             >
               {recipe.active ? t.statusActive : t.statusArchived}
@@ -173,11 +173,11 @@ function RecipeSheet({ recipe }: { recipe: Recipe }) {
             <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t.summary.eyebrow}</p>
             <h2 className="text-lg font-semibold">{t.summary.title}</h2>
           </div>
-          <div className="rounded-xl bg-[#f5f3f0] p-3">
+          <div className="rounded-xl bg-[#efece6] p-3">
             <p className="text-xs text-muted-foreground">{t.summary.total}</p>
             <p className="text-2xl font-bold">{formatMoney(recipe.totalCost)}</p>
           </div>
-          <div className="rounded-xl bg-[#f5f3f0] p-3">
+          <div className="rounded-xl bg-[#efece6] p-3">
             <p className="text-xs text-muted-foreground">{t.summary.unit}</p>
             <p className="text-2xl font-bold text-primary">
               {formatRecipeUnitCostWithUnit(recipe.costPerYieldUnit, recipe.yieldUnit)}

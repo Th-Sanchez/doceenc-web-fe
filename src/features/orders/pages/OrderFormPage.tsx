@@ -150,21 +150,21 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
       <header className="hidden flex-col gap-1 lg:flex">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px]">
           <Link to="/orders" className="font-bold text-muted-foreground">{t.form.back}</Link>
-          <span aria-hidden className="text-[#dac0c3]">/</span>
+          <span aria-hidden className="text-[#d8cfc6]">/</span>
           <span className="font-bold text-primary">{isEditing ? t.form.editTitle : t.form.newTitle}</span>
         </nav>
         <h1 className="font-display text-3xl font-bold tracking-tight">{isEditing ? t.form.editTitle : t.form.newTitle}</h1>
         <p className="text-sm text-muted-foreground">{t.form.subtitle}</p>
       </header>
 
-      <div className="flex items-center gap-3 rounded-xl bg-[#f9d8d2] p-4 lg:hidden">
+      <div className="flex items-center gap-3 rounded-xl bg-[#f4e9e1] p-4 lg:hidden">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-primary"><ShoppingBag aria-hidden className="size-5" /></span>
-        <p className="text-sm font-medium text-[#554245]">{t.form.subtitle}</p>
+        <p className="text-sm font-medium text-[#6e625b]">{t.form.subtitle}</p>
       </div>
 
       {Boolean(sourceOrderId) && order.isPending && <div role="status" aria-label={messages.loading} className="h-52 animate-pulse rounded-2xl bg-card" />}
       {!isEditing && duplicateFrom && order.data && (
-        <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-[#fbf8f6] px-4 py-3 text-sm text-foreground">
+        <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-[#faf9f6] px-4 py-3 text-sm text-foreground">
           <Copy aria-hidden className="size-4 shrink-0 text-primary" />
           <span>{t.form.duplicatingFrom(order.data.orderNumber)}</span>
         </div>
@@ -187,7 +187,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                   value={draft.customerId}
                   onChange={(event) => updateDraft("customerId", event.currentTarget.value)}
                   aria-invalid={Boolean(fieldErrors.customerId)}
-                  className="h-12 rounded-xl bg-[#f5f3f0]"
+                  className="h-12 rounded-xl bg-[#efece6]"
                 >
                   <option value="">{t.form.chooseCustomer}</option>
                   {order.data && customers.data && !activeCustomers.some((customer) => customer.id === order.data?.customer.id) && (
@@ -200,7 +200,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
               </Field>
 
               {selectedCustomer && (
-                <p className="flex items-center gap-2 rounded-lg bg-[#fbf8f6] px-3 py-2 text-sm text-muted-foreground">
+                <p className="flex items-center gap-2 rounded-lg bg-[#faf9f6] px-3 py-2 text-sm text-muted-foreground">
                   {selectedCustomer.type === "WHOLESALE" ? <Store aria-hidden className="size-4" /> : <ShoppingBag aria-hidden className="size-4" />}
                   {selectedCustomer.storeName ?? selectedCustomer.name}
                 </p>
@@ -208,7 +208,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
 
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">{t.form.fulfillment}</legend>
-                <div role="radiogroup" aria-label={t.form.fulfillment} className="grid grid-cols-2 gap-2 rounded-xl bg-[#f5f3f0] p-1">
+                <div role="radiogroup" aria-label={t.form.fulfillment} className="grid grid-cols-2 gap-2 rounded-xl bg-[#efece6] p-1">
                   {(["PICKUP", "DELIVERY"] as const).map((value) => (
                     <label key={value} className="cursor-pointer">
                       <input
@@ -219,7 +219,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                         onChange={() => updateDraft("fulfillmentType", value satisfies OrderFulfillmentType)}
                         className="peer sr-only"
                       />
-                      <span className={cn("flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#715954] peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring", draft.fulfillmentType === value && "bg-card text-primary shadow-sm")}>
+                      <span className={cn("flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#6e625b] peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring", draft.fulfillmentType === value && "bg-card text-primary shadow-sm")}>
                         {value === "PICKUP" ? <Store aria-hidden className="size-4" /> : <MapPin aria-hidden className="size-4" />}
                         {value === "PICKUP" ? t.form.pickup : t.form.delivery}
                       </span>
@@ -236,14 +236,14 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                     onChange={(event) => updateDraft("deliveryAddress", event.currentTarget.value)}
                     placeholder={t.form.addressPlaceholder}
                     aria-invalid={Boolean(fieldErrors.deliveryAddress)}
-                    className="h-12 rounded-xl border-0 bg-[#f5f3f0]"
+                    className="h-12 rounded-xl border-0 bg-[#efece6]"
                   />
                 </Field>
               )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id="order-delivery-date" label={t.form.deliveryDate} error={fieldErrors.deliveryDate}>
-                  <Input id="order-delivery-date" type="date" value={draft.deliveryDate} onChange={(event) => updateDraft("deliveryDate", event.currentTarget.value)} className="h-12 rounded-xl border-0 bg-[#f5f3f0]" />
+                  <Input id="order-delivery-date" type="date" value={draft.deliveryDate} onChange={(event) => updateDraft("deliveryDate", event.currentTarget.value)} className="h-12 rounded-xl border-0 bg-[#efece6]" />
                 </Field>
                 <div className="hidden items-end text-xs text-muted-foreground sm:flex"><CalendarDays aria-hidden className="mr-2 size-4" />{t.form.deliveryDate}</div>
               </div>
@@ -261,7 +261,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                         value={draft.deliveryFee}
                         onChange={(event) => updateDraft("deliveryFee", event.currentTarget.value)}
                         aria-invalid={Boolean(fieldErrors.deliveryFee)}
-                        className="h-12 rounded-xl border-0 bg-[#f5f3f0] pl-10"
+                        className="h-12 rounded-xl border-0 bg-[#efece6] pl-10"
                       />
                     </div>
                   </Field>
@@ -277,7 +277,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                       value={draft.discount}
                       onChange={(event) => updateDraft("discount", event.currentTarget.value)}
                       aria-invalid={Boolean(fieldErrors.discount)}
-                      className="h-12 rounded-xl border-0 bg-[#f5f3f0] pl-10"
+                      className="h-12 rounded-xl border-0 bg-[#efece6] pl-10"
                     />
                   </div>
                 </Field>
@@ -290,7 +290,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                   onChange={(event) => updateDraft("notes", event.currentTarget.value)}
                   placeholder={t.form.notesPlaceholder}
                   rows={3}
-                  className="w-full resize-y rounded-xl border-0 bg-[#f5f3f0] px-3 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="w-full resize-y rounded-xl border-0 bg-[#efece6] px-3 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </Field>
             </Card>
@@ -302,7 +302,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                   <p className="text-xs text-muted-foreground">{t.items(draft.items.length)}</p>
                 </div>
               </div>
-              {draft.items.length === 0 && <p className="rounded-lg bg-[#fbf8f6] px-4 py-6 text-center text-sm text-muted-foreground">{t.form.noItems}</p>}
+              {draft.items.length === 0 && <p className="rounded-lg bg-[#faf9f6] px-4 py-6 text-center text-sm text-muted-foreground">{t.form.noItems}</p>}
               <div className="flex flex-col divide-y">
                 {draft.items.map((item) => {
                   const product = products.data?.find((entry) => entry.id === item.productId);
@@ -338,7 +338,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                 })}
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                <Select aria-label={t.form.chooseProduct} value={selectedProductId} onChange={(event) => setSelectedProductId(event.currentTarget.value)} className="rounded-xl bg-[#f5f3f0]">
+                <Select aria-label={t.form.chooseProduct} value={selectedProductId} onChange={(event) => setSelectedProductId(event.currentTarget.value)} className="rounded-xl bg-[#efece6]">
                   <option value="">{t.form.chooseProduct}</option>
                   {availableProducts.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
                 </Select>
@@ -376,7 +376,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
               )}
               <p className="font-display text-3xl font-bold text-primary">{simulated ? formatMoney(simulated.totalAmount) : "—"}</p>
               {simulated && (
-                <p className="rounded-lg bg-[#fbf8f6] px-3 py-2 text-sm text-muted-foreground">
+                <p className="rounded-lg bg-[#faf9f6] px-3 py-2 text-sm text-muted-foreground">
                   {t.form.priceChannel}: <span className="font-semibold text-foreground">{t.detail.customerType[simulated.priceChannel]}</span>
                 </p>
               )}

@@ -102,11 +102,11 @@ export function NewIngredientPage() {
       <h1 className="hidden font-display text-2xl font-bold text-primary lg:block">{t.newTitle}</h1>
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3 sm:gap-5">
-        <div className="flex flex-col gap-5 rounded-2xl border border-[#eee8e5] bg-card p-3 shadow-sm sm:p-5">
+        <div className="flex flex-col gap-5 rounded-2xl border border-[#ece7e1] bg-card p-3 shadow-sm sm:p-5">
           <Field id="name" label={t.name} hint={messages.form.required} error={errors.name?.message}>
             <Input
               placeholder={t.namePlaceholder}
-              className="h-[50px] rounded-xl border-0 bg-[#f5f3f0] text-sm"
+              className="h-[50px] rounded-xl border-0 bg-[#efece6] text-sm"
               {...fieldProps("name", errors.name?.message)}
               {...register("name")}
             />
@@ -115,7 +115,7 @@ export function NewIngredientPage() {
           <Field id="brandSupplier" label={t.brandSupplier} hint={messages.form.optional} error={errors.brandSupplier?.message}>
             <Input
               placeholder={t.brandSupplierPlaceholder}
-              className="h-[50px] rounded-xl border-0 bg-[#f5f3f0] text-sm"
+              className="h-[50px] rounded-xl border-0 bg-[#efece6] text-sm"
               {...fieldProps("brandSupplier", errors.brandSupplier?.message)}
               {...register("brandSupplier")}
             />
@@ -124,7 +124,7 @@ export function NewIngredientPage() {
           <Field id="categoryId" label={t.category} hint={messages.form.required} error={errors.categoryId?.message}>
             <Select
               disabled={categories.isPending}
-              className="h-[50px] rounded-xl border-0 bg-[#f5f3f0] text-sm"
+              className="h-[50px] rounded-xl border-0 bg-[#efece6] text-sm"
               {...fieldProps("categoryId", errors.categoryId?.message)}
               {...register("categoryId")}
             >
@@ -150,7 +150,7 @@ export function NewIngredientPage() {
               <span className="text-sm font-medium">{t.unit}</span>
               <span className="text-xs text-muted-foreground">{messages.form.required}</span>
             </legend>
-            <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#f5f3f0] p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#efece6] p-1">
               {BASE_UNITS.map((option) => (
                 <label key={option} className="cursor-pointer">
                   <input type="radio" value={option} className="peer sr-only" {...register("baseUnit")} />
@@ -198,7 +198,7 @@ export function NewIngredientPage() {
           <Link
             to="/ingredients"
             className={cn(
-              "inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#f9d8d2] px-4 text-sm font-medium text-[#765d58] hover:bg-[#f4cec7] sm:w-auto",
+              "inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#f4e9e1] px-4 text-sm font-medium text-[#6e625b] hover:bg-[#f4cec7] sm:w-auto",
             )}
           >
             {messages.form.cancel}

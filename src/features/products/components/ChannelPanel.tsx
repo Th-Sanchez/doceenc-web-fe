@@ -46,7 +46,7 @@ export function ChannelPanel({ fieldName, title, subtitle, inputProps, error, pr
           <Input
             inputMode="decimal"
             autoComplete="off"
-            className="h-10 rounded-xl border-0 bg-[#f5f3f0] pl-10 text-sm sm:h-12.5"
+            className="h-10 rounded-xl border-0 bg-[#efece6] pl-10 text-sm sm:h-12.5"
             {...fieldProps(fieldName, error)}
             {...inputProps}
           />
@@ -83,7 +83,7 @@ export function ChannelPanel({ fieldName, title, subtitle, inputProps, error, pr
       {pricing?.status === "NO_PRICE" && <p className="text-xs text-muted-foreground">{t.noPriceHint}</p>}
 
       {showSuggestion && (
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-[#f5f3f0] p-2 pl-3">
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-[#efece6] p-2 pl-3">
           <p className="text-xs">{t.suggested(formatMoney(suggestedPrice))}</p>
           <Button type="button" size="sm" variant="outline" onClick={() => onUseSuggested(suggestedPrice)}>
             {t.useSuggested}

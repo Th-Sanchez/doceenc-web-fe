@@ -4,9 +4,9 @@ import { formatVariation, variationTrend } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const styles = {
-  up: "bg-[#ffd9de] text-[#802740]",
-  down: "bg-[#abf1d1] text-[#00523b]",
-  flat: "bg-[#efeeeb] text-[#554245]",
+  up: "bg-[#f4e9e1] text-[#1c1917]",
+  down: "bg-[#abf1d1] text-[#2a6f52]",
+  flat: "bg-[#efeeeb] text-[#6e625b]",
 };
 
 export function VariationBadge({ value }: { value: number | null }) {

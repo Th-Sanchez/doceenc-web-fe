@@ -38,7 +38,7 @@ function Alert({ children }: { children: string }) {
 
 function ChannelBlock({ label, channel }: { label: string; channel: ChannelPricing }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg bg-[#f5f3f0] p-3">
+    <div className="flex flex-col gap-1 rounded-lg bg-[#efece6] p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
         <StatusChip status={channel.status} />

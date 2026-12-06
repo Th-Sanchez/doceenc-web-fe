@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardList, Eye, Filter, MoreHorizontal, PackageCheck, Pencil, Plus, Search, Truck } from "lucide-react";
+import { ArrowRight, CalendarDays, ChefHat, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardList, Eye, Filter, MoreHorizontal, PackageCheck, Pencil, Plus, Search, Truck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useCustomers } from "@/features/customers/queries";
 import { messageForError, messages } from "@/i18n/messages";
+import { OrdersPillarNav } from "@/layout/PillarNav";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { unwrap } from "@/api/unwrap";
@@ -75,7 +76,7 @@ function OrderSummaryCard({ order }: { order: OrderSummary }) {
   return (
     <Link
       to={`/orders/${order.id}`}
-      className="flex flex-col gap-3 rounded-xl border border-[#eee7e2] bg-card p-4 shadow-[0_2px_12px_-2px_rgba(110,95,98,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex flex-col gap-3 rounded-2xl border border-[#ece7e1] bg-card p-4 shadow-[0_2px_12px_-2px_rgba(28,25,23,0.05)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -175,16 +176,33 @@ export function OrdersPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <OrdersPillarNav />
+
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="hidden text-xs font-bold uppercase tracking-wider text-primary lg:block">{messages.nav.operational}</p>
           <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{t.title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t.subtitle}</p>
         </div>
-        <Button className="hidden lg:inline-flex" onClick={() => navigate("/orders/new")}>
+        <Button className="rounded-xl" onClick={() => navigate("/orders/new")}>
           <Plus aria-hidden className="size-4" />{t.new}
         </Button>
       </header>
+
+      <Link
+        to="/production"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-[#e6d6ca] bg-[#f4e9e1] px-4 py-3 text-sm transition-colors hover:bg-[#efe0d5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="flex items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/80 text-[#b85d3b]">
+            <ChefHat aria-hidden className="size-4" />
+          </span>
+          <span>
+            <span className="block font-semibold text-foreground">{messages.dashboard.productionShortcut}</span>
+            <span className="block text-xs text-[#6e625b]">{messages.dashboard.productionShortcutHint}</span>
+          </span>
+        </span>
+        <ArrowRight aria-hidden className="size-4 shrink-0 text-[#b85d3b]" />
+      </Link>
 
       <section aria-label={t.metrics.total} className="hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4">
         <Metric icon={ClipboardList} label={t.metrics.total} value={filteredOrders.length} />
@@ -206,7 +224,7 @@ export function OrdersPage() {
           />
         </div>
         {hasLocalFilter && <p className="text-xs text-muted-foreground">{t.searchScope}</p>}
-        <div role="tablist" aria-label={t.title} className="flex gap-1 overflow-x-auto rounded-xl bg-[#f0ece8] p-1">
+        <div role="tablist" aria-label={t.title} className="flex gap-1 overflow-x-auto rounded-xl bg-[#efece6] p-1">
           {tabs.map((tab) => (
             <button
               key={tab.value}
@@ -271,7 +289,7 @@ export function OrdersPage() {
         <>
           <div className="hidden overflow-hidden rounded-xl border bg-card lg:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#f5f2ef] text-xs uppercase tracking-wide text-muted-foreground">
+              <thead className="bg-[#efece6] text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   {Object.values(t.columns).map((column) => <th key={column} className="px-4 py-3 font-semibold">{column}</th>)}
                 </tr>
@@ -284,7 +302,7 @@ export function OrdersPage() {
                       if ((event.target as HTMLElement).closest("a, button, [role='menuitem']")) return;
                       navigate(`/orders/${order.id}`);
                     }}
-                    className="cursor-pointer hover:bg-[#fdfaf8]"
+                    className="cursor-pointer hover:bg-[#faf9f6]"
                   >
                     <td className="px-4 py-4 font-semibold text-primary">
                       <Link to={`/orders/${order.id}`} className="hover:underline">
@@ -341,18 +359,14 @@ export function OrdersPage() {
           </div>
         </>
       )}
-
-      <Button className="fixed bottom-20 right-4 z-10 size-14 rounded-full shadow-lg lg:hidden" aria-label={t.new} onClick={() => navigate("/orders/new")}>
-        <Plus aria-hidden className="size-6" />
-      </Button>
     </div>
   );
 }
 
 function Metric({ icon: Icon, label, value }: { icon: typeof ClipboardList; label: string; value: string | number }) {
   return (
-    <Card className="flex items-center gap-3 rounded-xl border-0 p-4 shadow-sm">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f9d8d2] text-primary"><Icon aria-hidden className="size-5" /></span>
+    <Card className="flex items-center gap-3 rounded-2xl border border-[#ece7e1] p-4 shadow-sm">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f4e9e1] text-[#b85d3b]"><Icon aria-hidden className="size-5" /></span>
       <span className="min-w-0">
         <span className="block text-xs text-muted-foreground">{label}</span>
         <span className="block truncate text-lg font-bold">{value}</span>

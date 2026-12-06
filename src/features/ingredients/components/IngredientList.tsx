@@ -24,13 +24,13 @@ export function IngredientTable({ items, onArchive, onRestore }: ListProps) {
   return (
     <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
       <table className="w-full table-fixed text-left text-sm">
-        <thead className="border-b bg-[#fbf9f6] text-[10px] uppercase tracking-wide text-muted-foreground">
+        <thead className="border-b bg-[#faf9f6] text-[10px] uppercase tracking-wide text-muted-foreground">
           <tr>
             <th scope="col" className="w-[28%] px-2 py-3 font-semibold">{t.columns.ingredient}</th>
             <th scope="col" className="w-[13%] px-2 py-3 font-semibold">{t.columns.category}</th>
             <th scope="col" className="w-[10%] px-2 py-3 font-semibold">{t.columns.package}</th>
             <th scope="col" className="w-[9%] px-2 py-3 font-semibold">{t.columns.price}</th>
-            <th scope="col" className="w-[13%] bg-[#f9d8d2]/30 px-2 py-3 font-semibold text-primary">{t.columns.unitCost}</th>
+            <th scope="col" className="w-[13%] bg-[#f4e9e1]/30 px-2 py-3 font-semibold text-primary">{t.columns.unitCost}</th>
             <th scope="col" className="w-[11%] px-2 py-3 font-semibold">{t.columns.variation}</th>
             <th scope="col" className="w-[10%] px-2 py-3 font-semibold">{t.columns.lastPurchase}</th>
             <th scope="col" className="w-[6%] px-1 py-3">
@@ -43,7 +43,7 @@ export function IngredientTable({ items, onArchive, onRestore }: ListProps) {
             <tr key={ingredient.id} className={cn("border-b last:border-0", !ingredient.active && "opacity-60")}>
               <td className="px-3 py-3">
                 <div className="flex items-center gap-2.5">
-                  <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#efeeeb] text-[#715954]">
+                  <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#efeeeb] text-[#6e625b]">
                     <Package className="size-4" />
                   </span>
                   <div className="min-w-0">
@@ -58,7 +58,7 @@ export function IngredientTable({ items, onArchive, onRestore }: ListProps) {
                 </div>
               </td>
               <td className="px-3 py-3">
-                <span className="rounded-full bg-[#efeeeb] px-2 py-0.5 text-[10px] text-[#554245]">
+                <span className="rounded-full bg-[#efeeeb] px-2 py-0.5 text-[10px] text-[#6e625b]">
                   {ingredient.category.name}
                 </span>
               </td>
@@ -66,7 +66,7 @@ export function IngredientTable({ items, onArchive, onRestore }: ListProps) {
                 {formatQuantity(ingredient.packageQuantity, ingredient.baseUnit)}
               </td>
               <td className="whitespace-nowrap px-3 py-3">{formatMoney(ingredient.packagePrice)}</td>
-              <td className="whitespace-nowrap bg-[#f9d8d2]/20 px-3 py-3 font-semibold text-primary">
+              <td className="whitespace-nowrap bg-[#f4e9e1]/20 px-3 py-3 font-semibold text-primary">
                 {formatUnitCost(ingredient.unitPrice, ingredient.baseUnit)}
               </td>
               <td className="px-3 py-3">
@@ -99,7 +99,7 @@ export function IngredientCards({ items, onArchive, onRestore }: ListProps) {
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#efeeeb] text-[#715954]">
+              <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#efeeeb] text-[#6e625b]">
                 <Package className="size-4" />
               </span>
               <div className="min-w-0">
@@ -117,7 +117,7 @@ export function IngredientCards({ items, onArchive, onRestore }: ListProps) {
               <IngredientActions ingredient={ingredient} onArchive={onArchive} onRestore={onRestore} />
             </div>
           </div>
-          <div className="mt-3 grid grid-cols-2 divide-x rounded-lg bg-[#f5f3f0] p-2.5">
+          <div className="mt-3 grid grid-cols-2 divide-x rounded-lg bg-[#efece6] p-2.5">
             <div>
               <p className="text-[10px] text-muted-foreground">{t.packagePrice}</p>
               <p className="text-xs font-semibold">

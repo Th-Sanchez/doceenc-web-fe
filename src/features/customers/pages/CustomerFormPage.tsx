@@ -60,7 +60,7 @@ function CustomerTypeSelect({
         <span className="text-sm font-medium">{t.category} <span className="text-primary">*</span></span>
         <span className="hidden text-xs text-muted-foreground sm:inline">{t.categoryHint}</span>
       </legend>
-      <div role="radiogroup" aria-label={t.category} className="grid grid-cols-2 gap-1 rounded-xl bg-[#f5f3f0] p-1">
+      <div role="radiogroup" aria-label={t.category} className="grid grid-cols-2 gap-1 rounded-xl bg-[#efece6] p-1">
         {options.map(({ value: option, label, Icon }) => (
           <label
             key={option}
@@ -75,7 +75,7 @@ function CustomerTypeSelect({
             />
             <span
               className={cn(
-                "flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-semibold text-[#715954] peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+                "flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-semibold text-[#6e625b] peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
                 value === option && "bg-primary text-primary-foreground shadow-sm",
               )}
             >
@@ -145,7 +145,7 @@ function CustomerForm({ customer }: { customer?: Customer }) {
               placeholder={t.namePlaceholder}
               maxLength={120}
               autoComplete="name"
-              className="h-[52px] rounded-xl border-0 bg-[#f5f3f0] pl-11 text-sm"
+              className="h-[52px] rounded-xl border-0 bg-[#efece6] pl-11 text-sm"
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "customer-name-error" : "customer-name-help"}
               {...register("name")}
@@ -168,7 +168,7 @@ function CustomerForm({ customer }: { customer?: Customer }) {
                 id="customer-store-name"
                 placeholder={t.storeNamePlaceholder}
                 maxLength={120}
-                className="h-[52px] rounded-xl border-0 bg-[#f5f3f0] pl-11 text-sm"
+                className="h-[52px] rounded-xl border-0 bg-[#efece6] pl-11 text-sm"
                 aria-invalid={Boolean(errors.storeName)}
                 {...register("storeName")}
               />
@@ -187,7 +187,7 @@ function CustomerForm({ customer }: { customer?: Customer }) {
               autoComplete="tel"
               placeholder={t.phonePlaceholder}
               maxLength={18}
-              className="h-[52px] rounded-xl border-0 bg-[#f5f3f0] pl-11 text-sm"
+              className="h-[52px] rounded-xl border-0 bg-[#efece6] pl-11 text-sm"
               aria-invalid={Boolean(errors.phone)}
               aria-describedby="customer-phone-help"
               {...register("phone")}
@@ -204,7 +204,7 @@ function CustomerForm({ customer }: { customer?: Customer }) {
               placeholder={t.addressPlaceholder}
               maxLength={255}
               autoComplete="street-address"
-              className="h-[52px] rounded-xl border-0 bg-[#f5f3f0] pl-11 text-sm"
+              className="h-[52px] rounded-xl border-0 bg-[#efece6] pl-11 text-sm"
               aria-invalid={Boolean(errors.address)}
               {...register("address")}
             />
@@ -218,7 +218,7 @@ function CustomerForm({ customer }: { customer?: Customer }) {
             placeholder={t.notesPlaceholder}
             maxLength={1000}
             rows={4}
-            className="min-h-24 resize-y rounded-xl border-0 bg-[#f5f3f0] px-4 py-3 text-sm"
+            className="min-h-24 resize-y rounded-xl border-0 bg-[#efece6] px-4 py-3 text-sm"
             aria-invalid={Boolean(errors.notes)}
             {...register("notes")}
           />
@@ -228,10 +228,10 @@ function CustomerForm({ customer }: { customer?: Customer }) {
         {formError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{formError}</p>}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t border-border/70 bg-[#fbf9f6]/95 px-4 py-3 backdrop-blur-xl lg:static lg:flex-row lg:justify-between lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
+      <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t border-border/70 bg-[#faf9f6]/95 px-4 py-3 backdrop-blur-xl lg:static lg:flex-row lg:justify-between lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
         <Link
           to="/customers"
-          className="order-2 inline-flex h-10 items-center justify-center rounded-xl px-6 text-sm font-semibold text-[#554245] hover:bg-muted lg:order-1"
+          className="order-2 inline-flex h-10 items-center justify-center rounded-xl px-6 text-sm font-semibold text-[#6e625b] hover:bg-muted lg:order-1"
         >
           {messages.form.cancel}
         </Link>
@@ -261,7 +261,7 @@ export function CustomerFormPage() {
       <header className="hidden flex-col gap-1 lg:flex">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px]">
           <Link to="/customers" className="font-bold text-muted-foreground">{t.back}</Link>
-          <span aria-hidden className="text-[#dac0c3]">/</span>
+          <span aria-hidden className="text-[#d8cfc6]">/</span>
           <span className="font-bold text-primary">{isEditing ? t.editTitle : t.newTitle}</span>
         </nav>
         <div className="flex items-center justify-between gap-4">
@@ -269,7 +269,7 @@ export function CustomerFormPage() {
             <h1 className="font-display text-3xl font-bold tracking-tight">{isEditing ? t.editTitle : t.newTitle}</h1>
             <p className="text-sm text-muted-foreground">{t.subtitle}</p>
           </div>
-          <span className="flex items-center gap-1 rounded-full bg-[#f9d8d2] px-2 py-1 text-[11px] font-bold text-[#765d58]">
+          <span className="flex items-center gap-1 rounded-full bg-[#f4e9e1] px-2 py-1 text-[11px] font-bold text-[#6e625b]">
             <BriefcaseBusiness aria-hidden className="size-3.5" />{t.activeProfile}
           </span>
         </div>
@@ -280,9 +280,9 @@ export function CustomerFormPage() {
           <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-primary">
             <Heart aria-hidden className="size-3.5" /> {t.mobileTag}
           </p>
-          <p className="mt-1 text-sm leading-5 text-[#554245]">{t.mobileIntro}</p>
+          <p className="mt-1 text-sm leading-5 text-[#6e625b]">{t.mobileIntro}</p>
         </div>
-        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f9d8d2] text-primary">
+        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f4e9e1] text-primary">
           <Store className="size-4" />
         </span>
       </div>
@@ -305,7 +305,7 @@ export function CustomerFormPage() {
       )}
 
       {isEditing && customer.data && !customer.data.active && (
-        <div className="flex flex-col items-start gap-3 rounded-xl border border-[#f9d8d2] bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-[#f4e9e1] bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-semibold">{t.archivedBanner.title}</p>
             <p className="text-sm text-muted-foreground">{t.archivedBanner.description}</p>

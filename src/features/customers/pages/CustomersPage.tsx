@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { messages } from "@/i18n/messages";
+import { OrdersPillarNav } from "@/layout/PillarNav";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import { ArchiveCustomerDialog } from "../components/ArchiveCustomerDialog";
@@ -25,7 +26,7 @@ function CustomerTypeBadge({ type }: { type: CustomerType }) {
     <span
       className={cn(
         "inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold",
-        type === "RETAIL" ? "bg-[#ffd9de] text-[#7e263f]" : "bg-[#f9d8d2] text-[#765d58]",
+        type === "RETAIL" ? "bg-[#f4e9e1] text-[#b85d3b]" : "bg-[#efece6] text-[#1c1917]",
       )}
     >
       {label}
@@ -41,9 +42,9 @@ function CustomerTable({
   onArchive: (customer: Customer) => void;
 }) {
   return (
-    <div className="hidden overflow-hidden rounded-xl bg-card shadow-[0_2px_8px_-2px_rgba(110,95,98,0.08)] lg:block">
+    <div className="hidden overflow-hidden rounded-2xl border border-[#ece7e1] bg-card shadow-sm lg:block">
       <table className="w-full table-fixed text-left">
-        <thead className="bg-[#f5f3f0] text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <thead className="bg-[#efece6] text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           <tr>
             <th className="w-[25%] px-4 py-3">{t.columns.name}</th>
             <th className="w-[12%] px-4 py-3">{t.columns.type}</th>
@@ -56,7 +57,7 @@ function CustomerTable({
           {customers.map((customer) => (
             <tr
               key={customer.id}
-              className={cn("border-t border-[#eae8e5]/70", !customer.active && "bg-[#e4e2df]/30 text-muted-foreground")}
+              className={cn("border-t border-[#ece7e1]", !customer.active && "bg-[#efece6]/50 text-muted-foreground")}
             >
               <td className="px-4 py-3.5">
                 <p className={cn("truncate text-sm font-semibold text-foreground", !customer.active && "opacity-70")}>
@@ -87,12 +88,12 @@ function CustomerCards({
   return (
     <ul className="flex flex-col gap-2 lg:hidden">
       {customers.map((customer) => (
-        <li key={customer.id} className={cn("rounded-2xl bg-card p-4 shadow-[0_2px_8px_-2px_rgba(110,95,98,0.07)]", !customer.active && "opacity-70")}>
+        <li key={customer.id} className={cn("rounded-2xl border border-[#ece7e1] bg-card p-4 shadow-sm", !customer.active && "opacity-70")}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="truncate font-display text-xl font-semibold">{customer.name}</h2>
               {customer.storeName && (
-                <p className="mt-1 flex items-center gap-1 text-sm text-[#554245]">
+                <p className="mt-1 flex items-center gap-1 text-sm text-[#6e625b]">
                   <Store aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="truncate">{customer.storeName}</span>
                 </p>
@@ -105,9 +106,9 @@ function CustomerCards({
             {customer.phone ? (
               <a
                 href={`tel:${customer.phone}`}
-                className="flex min-h-8 items-center gap-1.5 rounded-lg text-sm text-[#554245] hover:text-primary"
+                className="flex min-h-8 items-center gap-1.5 rounded-lg text-sm text-[#6e625b] hover:text-primary"
               >
-                <Phone aria-hidden className="size-3.5 text-emerald-800" />
+                <Phone aria-hidden className="size-3.5 text-[#2a6f52]" />
                 {formatCustomerPhone(customer.phone)}
               </a>
             ) : (
@@ -167,19 +168,21 @@ export function CustomersPage() {
 
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
-      <header className="flex items-center justify-between lg:hidden">
-        <h1 className="font-display text-[26px] font-bold tracking-tight text-primary">{t.title}</h1>
-        {all && <span className="rounded-full bg-muted px-2 py-1 text-[11px] font-bold text-foreground">{t.count(active.length)}</span>}
-      </header>
-      <header className="hidden flex-wrap items-center justify-between gap-3 lg:flex">
+      <OrdersPillarNav />
+
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
-            <h1 className="font-display text-3xl font-bold">{t.title}</h1>
-            {all && <span className="rounded-full bg-[#f9d8d2] px-2.5 py-1 text-xs font-semibold text-[#765d58]">{t.desktopCount(includeArchived ? all.length : active.length)}</span>}
+            <h1 className="font-display text-2xl font-bold tracking-tight lg:text-3xl">{t.title}</h1>
+            {all && (
+              <span className="rounded-full bg-[#f4e9e1] px-2.5 py-1 text-xs font-semibold text-[#b85d3b]">
+                {t.desktopCount(includeArchived ? all.length : active.length)}
+              </span>
+            )}
           </div>
-          <p className="text-sm text-muted-foreground">{t.subtitle}</p>
+          <p className="hidden text-sm text-muted-foreground lg:block">{t.subtitle}</p>
         </div>
-        <Link to="/customers/new" className={buttonVariants()}>
+        <Link to="/customers/new" className={cn(buttonVariants(), "rounded-xl")}>
           <Plus aria-hidden className="size-4" />
           {t.new}
         </Link>
@@ -233,7 +236,7 @@ export function CustomersPage() {
                   onClick={() => updateFilter(option.value)}
                   className={cn(
                     "shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    filter === option.value ? "bg-primary text-primary-foreground shadow-sm" : "bg-[#f5f3f0] text-[#554245] hover:bg-muted",
+                    filter === option.value ? "bg-primary text-primary-foreground shadow-sm" : "bg-[#efece6] text-[#6e625b] hover:bg-muted",
                   )}
                 >
                   {option.label} <span className="text-xs opacity-80">({option.count})</span>
@@ -245,7 +248,7 @@ export function CustomersPage() {
                 onClick={() => updateFilter("archived")}
                 className={cn(
                   "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden",
-                  filter === "archived" ? "bg-primary text-primary-foreground shadow-sm" : "bg-[#f5f3f0] text-[#554245] hover:bg-muted",
+                  filter === "archived" ? "bg-primary text-primary-foreground shadow-sm" : "bg-[#efece6] text-[#6e625b] hover:bg-muted",
                 )}
               >
                 <Archive aria-hidden className="size-3.5" />{t.archived}<span className="text-xs opacity-80">({archived.length})</span>
@@ -273,10 +276,6 @@ export function CustomersPage() {
       )}
 
       <ArchiveCustomerDialog customer={toArchive} onClose={() => setToArchive(null)} />
-      <Link to="/customers/new" className={cn(buttonVariants(), "fixed bottom-[76px] right-4 z-20 size-14 rounded-full p-0 shadow-lg lg:hidden")}>
-        <Plus aria-hidden className="size-6" />
-        <span className="sr-only">{t.new}</span>
-      </Link>
     </div>
   );
 }

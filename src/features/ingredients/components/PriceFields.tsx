@@ -40,7 +40,7 @@ export function PriceFields({ unit, register, errors, quantityText, onQuickFill 
             inputMode="decimal"
             autoComplete="off"
             placeholder="0,00"
-            className="h-[50px] rounded-xl border-0 bg-[#f5f3f0] pl-10 text-sm"
+            className="h-[50px] rounded-xl border-0 bg-[#efece6] pl-10 text-sm"
             {...fieldProps("packagePrice", errors.packagePrice)}
             {...register("packagePrice")}
           />
@@ -52,7 +52,7 @@ export function PriceFields({ unit, register, errors, quantityText, onQuickFill 
           <Input
             inputMode="decimal"
             autoComplete="off"
-            className="h-[50px] rounded-xl border-0 bg-[#f5f3f0] pr-12 text-sm"
+            className="h-[50px] rounded-xl border-0 bg-[#efece6] pr-12 text-sm"
             {...fieldProps("packageQuantity", errors.packageQuantity)}
             {...register("packageQuantity")}
           />
@@ -61,7 +61,7 @@ export function PriceFields({ unit, register, errors, quantityText, onQuickFill 
           </span>
         </div>
         {quantity !== null && quantity > 0 && (
-          <p className="flex items-center gap-1 text-xs text-[#00523b]">
+          <p className="flex items-center gap-1 text-xs text-[#2a6f52]">
             <Check aria-hidden className="size-3" />
             {t.quantityRead(formatQuantity(quantity, unit))}
           </p>
@@ -85,7 +85,7 @@ export function PriceFields({ unit, register, errors, quantityText, onQuickFill 
         <Input
           type="date"
           max={toIsoDate(new Date())}
-          className="h-[50px] rounded-xl border-0 bg-[#f5f3f0] text-sm"
+          className="h-[50px] rounded-xl border-0 bg-[#efece6] text-sm"
           {...fieldProps("purchasedOn", errors.purchasedOn)}
           {...register("purchasedOn")}
         />
