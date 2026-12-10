@@ -61,8 +61,43 @@ describe("report export helpers", () => {
     const csv = buildReportCsv(sampleReport);
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv).toContain('"Faturamento (R$)";"305,00"');
+    expect(csv).toContain('"CANAIS DE VENDA";"Pedidos";"Faturamento (R$)";"Lucro bruto (R$)";"Participação (%)"');
+    expect(csv).toContain('"Varejo";"1";"105,00";"65,00";"34,43"');
+    expect(csv).toContain('"Lojista";"1";"200,00";"100,00";"65,57"');
     expect(csv).toContain('"Pix";"1";"105,00";"15,00";"90,00"');
     // Formula prefix neutralized with leading apostrophe
     expect(csv).toContain("\"'=HYPERLINK(Brigadeiro)\"");
+  });
+
+  it("preserves negative numeric values without apostrophes and neutralizes whitespace-prefixed formulas", () => {
+    const negativeReport: FinancialReport = {
+      ...sampleReport,
+      summary: {
+        ...sampleReport.summary,
+        grossProfit: -15.5,
+        marginPercent: -12.34,
+        cashReceived: -40,
+      },
+      topProducts: [
+        {
+          ...sampleReport.topProducts[0]!,
+          productName: "\t=CMD('calc')",
+          grossProfit: -5.25,
+          marginPercent: -2.5,
+        },
+        {
+          ...sampleReport.topProducts[0]!,
+          productId: "p-2",
+          productName: " +SUM(A1)",
+        },
+      ],
+    };
+
+    const csv = buildReportCsv(negativeReport);
+    expect(csv).toContain('"Lucro bruto (R$)";"-15,50"');
+    expect(csv).toContain('"Margem (%)";"-12,34"');
+    expect(csv).toContain('"Caixa recebido líquido (R$)";"-40,00"');
+    expect(csv).toContain("\"\t=CMD('calc')\"".replace('"\t', "\"'\t"));
+    expect(csv).toContain("\"' +SUM(A1)\"");
   });
 });

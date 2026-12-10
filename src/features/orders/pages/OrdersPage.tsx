@@ -309,7 +309,7 @@ export function OrdersPage() {
                         #{order.orderNumber}
                       </Link>
                     </td>
-                    <td className="px-4 py-4">{order.customer.name}<span className="block text-xs text-muted-foreground">{order.customer.storeName ?? t.detail.customerType[order.customer.type]}</span></td>
+                    <td className="px-4 py-4">{order.customer.name}{order.customer.storeName && <span className="block text-xs text-muted-foreground">{order.customer.storeName}</span>}</td>
                     <td className="px-4 py-4">{t.fulfillment[order.fulfillmentType]}</td>
                     <td className="px-4 py-4">{orderDate(order.deliveryDate)}</td>
                     <td className="px-4 py-4">{order.totalAmount === null ? "—" : formatMoney(order.totalAmount)}</td>

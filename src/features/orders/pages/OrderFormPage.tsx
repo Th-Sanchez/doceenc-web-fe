@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { OrderProductImage } from "../components/OrderProductImage";
 import { useCreateOrder, useOrder, useOrderSimulation, useUpdateOrder } from "../queries";
 import { emptyOrderDraft, type OrderDraft } from "../schemas";
-import { parseOptionalMoney, toOrderInput, validateOrderDraft } from "../payload";
+import { mapOrderServerErrors, parseOptionalMoney, toOrderInput, validateOrderDraft } from "../payload";
 
 const t = messages.orders;
 
@@ -133,7 +133,11 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
     const body = toOrderInput(result.data);
     const callbacks = {
       onSuccess: (saved: { id: string }) => navigate(`/orders/${saved.id}`),
-      onError: (error: unknown) => setFormError(messageForError(error)),
+      onError: (error: unknown) => {
+        const mapped = mapOrderServerErrors(error);
+        setFieldErrors(mapped.fieldErrors);
+        setFormError(mapped.formError);
+      },
     };
     if (id) update.mutate({ id, ...body }, callbacks);
     else create.mutate(body, callbacks);
@@ -235,6 +239,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                     value={draft.deliveryAddress}
                     onChange={(event) => updateDraft("deliveryAddress", event.currentTarget.value)}
                     placeholder={t.form.addressPlaceholder}
+                    maxLength={255}
                     aria-invalid={Boolean(fieldErrors.deliveryAddress)}
                     className="h-12 rounded-xl border-0 bg-[#efece6]"
                   />
@@ -290,6 +295,7 @@ function OrderFormContent({ id, duplicateFrom }: { id?: string; duplicateFrom?: 
                   onChange={(event) => updateDraft("notes", event.currentTarget.value)}
                   placeholder={t.form.notesPlaceholder}
                   rows={3}
+                  maxLength={1000}
                   className="w-full resize-y rounded-xl border-0 bg-[#efece6] px-3 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </Field>

@@ -182,4 +182,47 @@ describe("order detail page — Fase 2 flows", () => {
     expect(screen.getByLabelText(t.form.discount, { exact: false })).toHaveValue("5,00");
     expect(screen.getByLabelText(t.form.deliveryDate, { exact: false })).toHaveValue("");
   });
+
+  it("resets unsaved edits when closing and reopening EditConfirmedDetailsDialog and rejects >2 decimal payment amounts", async () => {
+    mockSession(USER_EMAIL);
+    const current = confirmedOrderFixture();
+    server.use(
+      http.get(`${API}/api/v1/orders/order-1`, () => HttpResponse.json(current)),
+      http.get(`${API}/api/v1/customers/cust-1`, () =>
+        HttpResponse.json({
+          id: "cust-1",
+          name: "Ana Paula",
+          type: "RETAIL",
+          phone: null,
+          address: "Rua A, 10",
+          storeName: null,
+          notes: null,
+          active: true,
+        }),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderApp("/orders/order-1");
+
+    await screen.findByText("Ana Paula");
+
+    // Edit and cancel without saving -> reopening must reset to original saved values
+    await user.click(screen.getByRole("button", { name: t.detail.editDetails }));
+    const addressInput = await screen.findByLabelText(t.editDetails.deliveryAddress);
+    await user.clear(addressInput);
+    await user.type(addressInput, "Endereço descartado");
+    await user.click(screen.getByRole("button", { name: t.editDetails.cancel }));
+
+    await user.click(screen.getByRole("button", { name: t.detail.editDetails }));
+    expect(await screen.findByLabelText(t.editDetails.deliveryAddress)).toHaveValue("Rua A, 10");
+    await user.click(screen.getByRole("button", { name: t.editDetails.cancel }));
+
+    // RecordPaymentDialog rejects > 2 decimal places
+    await user.click(screen.getAllByRole("button", { name: t.detail.registerPayment })[0]!);
+    const amountInput = await screen.findByLabelText(t.payment.amount);
+    await user.type(amountInput, "10,123");
+    await user.click(screen.getByRole("button", { name: t.payment.submit }));
+    expect(await screen.findByText(t.payment.invalidAmount)).toBeInTheDocument();
+  });
 });

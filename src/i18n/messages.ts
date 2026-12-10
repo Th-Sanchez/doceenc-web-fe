@@ -2,7 +2,7 @@ import { ApiError } from "@/api/problem";
 
 /** All user-facing text lives here (single locale, so no i18n library). */
 export const messages = {
-  appName: import.meta.env.VITE_APP_NAME ?? "Doceenc",
+  appName: import.meta.env.VITE_APP_NAME || "Doce Encanto",
   loading: "Carregando…",
   errorBoundary: {
     title: "Algo deu errado por aqui",
@@ -514,6 +514,20 @@ export const messages = {
     historyError: "Não foi possível carregar o histórico.",
   },
   categoriesDialog: {
+    byType: {
+      INGREDIENT: {
+        title: "Categorias de insumos",
+        description: "Organize seus insumos em categorias.",
+        newPlaceholder: "ex: Laticínios",
+        empty: "Nenhuma categoria ainda. Crie a primeira para organizar seus insumos.",
+      },
+      RECIPE: {
+        title: "Categorias de receitas",
+        description: "Organize suas receitas em categorias.",
+        newPlaceholder: "ex: Bolos",
+        empty: "Nenhuma categoria ainda. Crie a primeira para organizar suas receitas.",
+      },
+    },
     title: "Categorias de insumos",
     description: "Organize seus insumos em categorias.",
     newLabel: "Nova categoria",
@@ -902,6 +916,7 @@ export const messages = {
       notFound: "Pedido não encontrado.",
       editUnavailable: "Somente pedidos pendentes podem ser editados.",
       required: "Este campo é obrigatório.",
+      maxCharacters: (n: number) => `Máx. ${n} caracteres.`,
       quantityInvalid: "Informe uma quantidade inteira maior que zero.",
       saved: "Pedido salvo.",
       loadError: "Não foi possível carregar os dados do pedido.",
@@ -949,6 +964,7 @@ export const messages = {
       voidPaymentTitle: "Anular este pagamento?",
       voidPaymentDescription: "O pagamento será marcado como anulado e os valores do pedido serão atualizados.",
       confirmVoid: "Anular pagamento",
+      voiding: "Anulando...",
       notFound: "Pedido não encontrado.",
       loadError: "Não foi possível carregar o pedido.",
       retry: "Tentar novamente",
@@ -1221,6 +1237,7 @@ const errorMessages: Record<string, string> = {
   INGREDIENT_NOT_FOUND: "Insumo não encontrado.",
   INGREDIENT_ALREADY_EXISTS: "Já existe um insumo com este nome e marca.",
   ARCHIVED_INGREDIENT_EXISTS: "Já existe um insumo arquivado com este nome e marca. Restaure-o em vez de criar outro.",
+  INGREDIENT_ARCHIVED: "Este insumo está arquivado. Restaure-o antes de editar ou ajustar o preço.",
   CATEGORY_NOT_FOUND: "Categoria não encontrada.",
   CATEGORY_NAME_ALREADY_EXISTS: "Já existe uma categoria com este nome.",
   CATEGORY_IN_USE: "Esta categoria está em uso e não pode ser excluída.",

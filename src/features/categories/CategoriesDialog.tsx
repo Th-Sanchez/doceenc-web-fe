@@ -9,6 +9,7 @@ import { useCreateCategory, useDeleteCategory, useCategories, useRenameCategory,
 const t = messages.categoriesDialog;
 
 export function CategoriesDialog({ open, onOpenChange, type = "INGREDIENT" }: { open: boolean; onOpenChange: (open: boolean) => void; type?: CategoryType }) {
+  const copy = t.byType[type];
   const categories = useCategories(type, open);
   const create = useCreateCategory(type);
   const rename = useRenameCategory();
@@ -61,8 +62,8 @@ export function CategoriesDialog({ open, onOpenChange, type = "INGREDIENT" }: { 
       }}
     >
       <DialogContent className="max-h-[85vh] overflow-y-auto">
-        <DialogTitle>{t.title}</DialogTitle>
-        <DialogDescription>{t.description}</DialogDescription>
+        <DialogTitle>{copy.title}</DialogTitle>
+        <DialogDescription>{copy.description}</DialogDescription>
 
         {error && (
           <p role="alert" className="text-sm text-destructive">
@@ -72,7 +73,7 @@ export function CategoriesDialog({ open, onOpenChange, type = "INGREDIENT" }: { 
 
         {categories.isPending && <p role="status">{messages.loading}</p>}
         {categories.isError && <p role="alert" className="text-sm text-destructive">{t.loadError}</p>}
-        {categories.data?.length === 0 && <p className="text-sm text-muted-foreground">{t.empty}</p>}
+        {categories.data?.length === 0 && <p className="text-sm text-muted-foreground">{copy.empty}</p>}
 
         <ul className="flex flex-col divide-y">
           {categories.data?.map((category) => (
@@ -83,6 +84,7 @@ export function CategoriesDialog({ open, onOpenChange, type = "INGREDIENT" }: { 
                     aria-label={t.renameField(category.name)}
                     value={editing.name}
                     onChange={(event) => setEditing({ id: category.id, name: event.target.value })}
+                    maxLength={80}
                     autoFocus
                   />
                   <Button type="submit" size="sm" disabled={rename.isPending}>
@@ -142,7 +144,7 @@ export function CategoriesDialog({ open, onOpenChange, type = "INGREDIENT" }: { 
               id="new-category"
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
-              placeholder={t.newPlaceholder}
+              placeholder={copy.newPlaceholder}
               maxLength={80}
             />
           </div>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toOrderInput, validateOrderDraft } from "./payload";
+import { ApiError } from "@/api/problem";
+import { mapOrderServerErrors, parseOptionalMoney, toOrderInput, validateOrderDraft } from "./payload";
 import type { OrderDraft } from "./schemas";
 
 const validDraft: OrderDraft = {
@@ -78,5 +79,45 @@ describe("order payload", () => {
     expect(result.success).toBe(false);
     if (result.success) return;
     expect(result.error.issues.some((issue) => issue.path[0] === "items")).toBe(true);
+  });
+
+  it("enforces MAX_MONEY and 255/1000 character limits", () => {
+    expect(parseOptionalMoney("10000000000")).toBeNull();
+
+    const result = validateOrderDraft({
+      ...validDraft,
+      fulfillmentType: "DELIVERY",
+      deliveryAddress: "A".repeat(256),
+      notes: "B".repeat(1001),
+    });
+
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    expect(result.error.issues.map((issue) => issue.path[0])).toEqual(["deliveryAddress", "notes"]);
+  });
+
+  it("maps VALIDATION_FAILED fieldErrors and business codes back to form fields", () => {
+    const error = new ApiError(400, {
+      status: 400,
+      code: "VALIDATION_FAILED",
+      errors: [
+        { field: "deliveryAddress", code: "Size" },
+        { field: "items[0].quantity", code: "Positive" },
+        { field: "unknownField", code: "NotNull" },
+      ],
+    });
+
+    const mapped = mapOrderServerErrors(error);
+    expect(mapped.fieldErrors.deliveryAddress).toBeTruthy();
+    expect(mapped.fieldErrors.items).toBeTruthy();
+    expect(mapped.formError).toBeTruthy();
+
+    const businessError = new ApiError(422, {
+      status: 422,
+      code: "DISCOUNT_EXCEEDS_TOTAL",
+    });
+    const mappedBusiness = mapOrderServerErrors(businessError);
+    expect(mappedBusiness.fieldErrors.discount).toBeTruthy();
+    expect(mappedBusiness.formError).toBeNull();
   });
 });

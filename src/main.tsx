@@ -11,14 +11,24 @@ import "./index.css";
 const queryClient = createQueryClient();
 
 // Reload once when a deploy invalidates a lazy-loaded JS chunk on an already-open tab.
+const CHUNK_RELOADED_KEY = "doceenc:chunk-reloaded";
+
 window.addEventListener("vite:preloadError", (event) => {
-  const key = "doceenc:chunk-reloaded";
-  if (sessionStorage.getItem(key)) return;
-  sessionStorage.setItem(key, "1");
+  try {
+    if (sessionStorage.getItem(CHUNK_RELOADED_KEY)) return;
+    sessionStorage.setItem(CHUNK_RELOADED_KEY, "1");
+  } catch {
+    // storage unavailable
+  }
   event.preventDefault();
   window.location.reload();
 });
-sessionStorage.removeItem("doceenc:chunk-reloaded");
+
+try {
+  sessionStorage.removeItem(CHUNK_RELOADED_KEY);
+} catch {
+  // storage unavailable
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

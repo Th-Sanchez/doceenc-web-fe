@@ -11,8 +11,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
-        put: operations["update"];
+        get: operations["getSettings"];
+        put: operations["updateSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -27,8 +27,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
-        put: operations["update_1"];
+        get: operations["getRecipe"];
+        put: operations["updateRecipe"];
         post?: never;
         delete?: never;
         options?: never;
@@ -43,8 +43,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_2"];
-        put: operations["update_2"];
+        get: operations["getProduct"];
+        put: operations["updateProduct"];
         post?: never;
         delete?: never;
         options?: never;
@@ -59,8 +59,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_3"];
-        put: operations["update_3"];
+        get: operations["getOrder"];
+        put: operations["updateOrder"];
         post?: never;
         delete?: never;
         options?: never;
@@ -76,7 +76,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["updateConfirmedDetails"];
+        put: operations["updateConfirmedOrderDetails"];
         post?: never;
         delete?: never;
         options?: never;
@@ -92,7 +92,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_4"];
+        put: operations["updateIngredient"];
         post?: never;
         delete?: never;
         options?: never;
@@ -107,8 +107,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
-        put: operations["update_5"];
+        get: operations["getCustomer"];
+        put: operations["updateCustomer"];
         post?: never;
         delete?: never;
         options?: never;
@@ -124,9 +124,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_6"];
+        put: operations["updateCategory"];
         post?: never;
-        delete: operations["delete"];
+        delete: operations["deleteCategory"];
         options?: never;
         head?: never;
         patch?: never;
@@ -139,9 +139,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["listRecipes"];
         put?: never;
-        post: operations["create"];
+        post: operations["createRecipe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -157,7 +157,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["restore"];
+        post: operations["restoreRecipe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -173,7 +173,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive"];
+        post: operations["archiveRecipe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -189,7 +189,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["simulate"];
+        post: operations["simulateRecipe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -203,9 +203,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["listProducts"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["createProduct"];
         delete?: never;
         options?: never;
         head?: never;
@@ -221,7 +221,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["restore_1"];
+        post: operations["restoreProduct"];
         delete?: never;
         options?: never;
         head?: never;
@@ -237,7 +237,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_1"];
+        post: operations["archiveProduct"];
         delete?: never;
         options?: never;
         head?: never;
@@ -253,7 +253,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["simulate_1"];
+        post: operations["simulateProduct"];
         delete?: never;
         options?: never;
         head?: never;
@@ -267,9 +267,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["listOrders"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["createOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -285,7 +285,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["registerPayment"];
+        post: operations["registerOrderPayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -301,7 +301,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["voidPayment"];
+        post: operations["voidOrderPayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -317,7 +317,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["deliver"];
+        post: operations["deliverOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -333,7 +333,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["confirm"];
+        post: operations["confirmOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -349,7 +349,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancel"];
+        post: operations["cancelOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -365,7 +365,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["simulate_2"];
+        post: operations["simulateOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -379,9 +379,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["listIngredients"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["createIngredient"];
         delete?: never;
         options?: never;
         head?: never;
@@ -397,7 +397,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["restore_2"];
+        post: operations["restoreIngredient"];
         delete?: never;
         options?: never;
         head?: never;
@@ -411,9 +411,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["priceHistory"];
+        get: operations["getIngredientPriceHistory"];
         put?: never;
-        post: operations["registerPurchase"];
+        post: operations["registerIngredientPrice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -429,7 +429,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_2"];
+        post: operations["archiveIngredient"];
         delete?: never;
         options?: never;
         head?: never;
@@ -443,9 +443,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["listCustomers"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["createCustomer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -461,7 +461,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["restore_3"];
+        post: operations["restoreCustomer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -477,7 +477,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_3"];
+        post: operations["archiveCustomer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -491,9 +491,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["listCategories"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["createCategory"];
         delete?: never;
         options?: never;
         head?: never;
@@ -559,7 +559,7 @@ export interface paths {
             cookie?: never;
         };
         /** Financial report (revenue, profit, monthly series, channels, payment methods and rankings) */
-        get: operations["get_5"];
+        get: operations["getFinancialReport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -576,7 +576,7 @@ export interface paths {
             cookie?: never;
         };
         /** Production plan (products, recipe batches) and consolidated shopping list for a delivery period */
-        get: operations["get_6"];
+        get: operations["getProductionPlan"];
         put?: never;
         post?: never;
         delete?: never;
@@ -593,7 +593,7 @@ export interface paths {
             cookie?: never;
         };
         /** Deliveries, sales, cash received and receivables for the home screen */
-        get: operations["get_7"];
+        get: operations["getDashboard"];
         put?: never;
         post?: never;
         delete?: never;
@@ -788,7 +788,7 @@ export interface components {
             discount?: number;
             items: components["schemas"]["OrderItemRequest"][];
         };
-        CustomerSummary: {
+        OrderDetailCustomer: {
             /** Format: uuid */
             id: string;
             name: string;
@@ -796,7 +796,7 @@ export interface components {
             type: "RETAIL" | "WHOLESALE";
             storeName: string | null;
         };
-        ItemResponse: {
+        OrderDetailItem: {
             /** Format: uuid */
             productId: string;
             productName: string;
@@ -815,7 +815,7 @@ export interface components {
             orderNumber: number;
             /** @enum {string} */
             status: "PENDING" | "CONFIRMED" | "DELIVERED" | "CANCELLED";
-            customer: components["schemas"]["CustomerSummary"];
+            customer: components["schemas"]["OrderDetailCustomer"];
             /** @enum {string} */
             fulfillmentType: "PICKUP" | "DELIVERY";
             /** @enum {string|null} */
@@ -824,7 +824,7 @@ export interface components {
             /** Format: date */
             deliveryDate: string | null;
             notes: string | null;
-            items: components["schemas"]["ItemResponse"][];
+            items: components["schemas"]["OrderDetailItem"][];
             subtotalAmount: number;
             deliveryFee: number;
             discount: number;
@@ -1001,10 +1001,22 @@ export interface components {
             deliveryFee?: number;
             discount?: number;
         };
+        OrderSimulationItem: {
+            /** Format: uuid */
+            productId: string;
+            productName: string | null;
+            /** Format: int32 */
+            quantity: number;
+            unitPrice: number | null;
+            unitCost: number | null;
+            subtotal: number | null;
+            /** @enum {string|null} */
+            issue: "NO_PRICE" | "ARCHIVED" | "NOT_FOUND" | "DUPLICATE" | null;
+        };
         OrderSimulationResponse: {
             /** @enum {string} */
             priceChannel: "RETAIL" | "WHOLESALE";
-            items: components["schemas"]["ItemResponse"][];
+            items: components["schemas"]["OrderSimulationItem"][];
             subtotalAmount: number;
             deliveryFee: number;
             discount: number;
@@ -1226,6 +1238,12 @@ export interface components {
             estimatedUsageCost: number;
             estimatedPurchaseCost: number;
         };
+        OrderSummaryCustomer: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            storeName: string | null;
+        };
         OrderSummaryResponse: {
             /** Format: uuid */
             id: string;
@@ -1233,7 +1251,7 @@ export interface components {
             orderNumber: number;
             /** @enum {string} */
             status: "PENDING" | "CONFIRMED" | "DELIVERED" | "CANCELLED";
-            customer: components["schemas"]["CustomerSummary"];
+            customer: components["schemas"]["OrderSummaryCustomer"];
             /** @enum {string} */
             fulfillmentType: "PICKUP" | "DELIVERY";
             /** Format: date */
@@ -1356,7 +1374,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get: {
+    getSettings: {
         parameters: {
             query?: never;
             header?: never;
@@ -1371,12 +1389,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SettingsResponse"];
+                    "application/json": components["schemas"]["SettingsResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    update: {
+    updateSettings: {
         parameters: {
             query?: never;
             header?: never;
@@ -1395,12 +1422,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SettingsResponse"];
+                    "application/json": components["schemas"]["SettingsResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    get_1: {
+    getRecipe: {
         parameters: {
             query?: never;
             header?: never;
@@ -1417,12 +1453,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeDetailResponse"];
+                    "application/json": components["schemas"]["RecipeDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    update_1: {
+    updateRecipe: {
         parameters: {
             query?: never;
             header?: never;
@@ -1443,12 +1488,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeDetailResponse"];
+                    "application/json": components["schemas"]["RecipeDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    get_2: {
+    getProduct: {
         parameters: {
             query?: never;
             header?: never;
@@ -1465,12 +1519,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProductDetailResponse"];
+                    "application/json": components["schemas"]["ProductDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    update_2: {
+    updateProduct: {
         parameters: {
             query?: never;
             header?: never;
@@ -1491,12 +1554,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProductDetailResponse"];
+                    "application/json": components["schemas"]["ProductDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    get_3: {
+    getOrder: {
         parameters: {
             query?: never;
             header?: never;
@@ -1513,12 +1585,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderDetailResponse"];
+                    "application/json": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    update_3: {
+    updateOrder: {
         parameters: {
             query?: never;
             header?: never;
@@ -1539,12 +1620,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderDetailResponse"];
+                    "application/json": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    updateConfirmedDetails: {
+    updateConfirmedOrderDetails: {
         parameters: {
             query?: never;
             header?: never;
@@ -1565,12 +1655,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderDetailResponse"];
+                    "application/json": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    update_4: {
+    updateIngredient: {
         parameters: {
             query?: never;
             header?: never;
@@ -1591,12 +1690,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["IngredientResponse"];
+                    "application/json": components["schemas"]["IngredientResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    get_4: {
+    getCustomer: {
         parameters: {
             query?: never;
             header?: never;
@@ -1613,12 +1721,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CustomerResponse"];
+                    "application/json": components["schemas"]["CustomerResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    update_5: {
+    updateCustomer: {
         parameters: {
             query?: never;
             header?: never;
@@ -1639,12 +1756,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CustomerResponse"];
+                    "application/json": components["schemas"]["CustomerResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    update_6: {
+    updateCategory: {
         parameters: {
             query?: never;
             header?: never;
@@ -1665,12 +1791,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CategoryResponse"];
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    delete: {
+    deleteCategory: {
         parameters: {
             query?: never;
             header?: never;
@@ -1688,9 +1823,18 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
         };
     };
-    list: {
+    listRecipes: {
         parameters: {
             query?: never;
             header?: never;
@@ -1705,12 +1849,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeSummaryResponse"][];
+                    "application/json": components["schemas"]["RecipeSummaryResponse"][];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    create: {
+    createRecipe: {
         parameters: {
             query?: never;
             header?: never;
@@ -1723,18 +1876,27 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeDetailResponse"];
+                    "application/json": components["schemas"]["RecipeDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    restore: {
+    restoreRecipe: {
         parameters: {
             query?: never;
             header?: never;
@@ -1751,12 +1913,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeDetailResponse"];
+                    "application/json": components["schemas"]["RecipeDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    archive: {
+    archiveRecipe: {
         parameters: {
             query?: never;
             header?: never;
@@ -1773,12 +1944,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeDetailResponse"];
+                    "application/json": components["schemas"]["RecipeDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    simulate: {
+    simulateRecipe: {
         parameters: {
             query?: never;
             header?: never;
@@ -1797,12 +1977,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeSimulationResponse"];
+                    "application/json": components["schemas"]["RecipeSimulationResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    list_1: {
+    listProducts: {
         parameters: {
             query?: never;
             header?: never;
@@ -1817,12 +2006,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProductSummaryResponse"][];
+                    "application/json": components["schemas"]["ProductSummaryResponse"][];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    create_1: {
+    createProduct: {
         parameters: {
             query?: never;
             header?: never;
@@ -1835,18 +2033,27 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProductDetailResponse"];
+                    "application/json": components["schemas"]["ProductDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    restore_1: {
+    restoreProduct: {
         parameters: {
             query?: never;
             header?: never;
@@ -1863,12 +2070,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProductDetailResponse"];
+                    "application/json": components["schemas"]["ProductDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    archive_1: {
+    archiveProduct: {
         parameters: {
             query?: never;
             header?: never;
@@ -1885,12 +2101,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProductDetailResponse"];
+                    "application/json": components["schemas"]["ProductDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    simulate_1: {
+    simulateProduct: {
         parameters: {
             query?: never;
             header?: never;
@@ -1909,12 +2134,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProductSimulationResponse"];
+                    "application/json": components["schemas"]["ProductSimulationResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    list_2: {
+    listOrders: {
         parameters: {
             query?: {
                 status?: ("PENDING" | "CONFIRMED" | "DELIVERED" | "CANCELLED")[];
@@ -1937,12 +2171,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageResponseOrderSummaryResponse"];
+                    "application/json": components["schemas"]["PageResponseOrderSummaryResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    create_2: {
+    createOrder: {
         parameters: {
             query?: never;
             header?: never;
@@ -1955,18 +2198,27 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderDetailResponse"];
+                    "application/json": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    registerPayment: {
+    registerOrderPayment: {
         parameters: {
             query?: never;
             header?: never;
@@ -1981,18 +2233,27 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderDetailResponse"];
+                    "application/json": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    voidPayment: {
+    voidOrderPayment: {
         parameters: {
             query?: never;
             header?: never;
@@ -2010,12 +2271,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderDetailResponse"];
+                    "application/json": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    deliver: {
+    deliverOrder: {
         parameters: {
             query?: never;
             header?: never;
@@ -2032,12 +2302,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderDetailResponse"];
+                    "application/json": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    confirm: {
+    confirmOrder: {
         parameters: {
             query?: never;
             header?: never;
@@ -2058,12 +2337,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderDetailResponse"];
+                    "application/json": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    cancel: {
+    cancelOrder: {
         parameters: {
             query?: never;
             header?: never;
@@ -2084,12 +2372,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderDetailResponse"];
+                    "application/json": components["schemas"]["OrderDetailResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    simulate_2: {
+    simulateOrder: {
         parameters: {
             query?: never;
             header?: never;
@@ -2108,12 +2405,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderSimulationResponse"];
+                    "application/json": components["schemas"]["OrderSimulationResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    list_3: {
+    listIngredients: {
         parameters: {
             query?: {
                 categoryId?: string;
@@ -2132,12 +2438,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["IngredientResponse"][];
+                    "application/json": components["schemas"]["IngredientResponse"][];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    create_3: {
+    createIngredient: {
         parameters: {
             query?: never;
             header?: never;
@@ -2156,12 +2471,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["IngredientResponse"];
+                    "application/json": components["schemas"]["IngredientResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    restore_2: {
+    restoreIngredient: {
         parameters: {
             query?: never;
             header?: never;
@@ -2178,12 +2502,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["IngredientResponse"];
+                    "application/json": components["schemas"]["IngredientResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    priceHistory: {
+    getIngredientPriceHistory: {
         parameters: {
             query?: never;
             header?: never;
@@ -2200,12 +2533,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PriceHistoryResponse"][];
+                    "application/json": components["schemas"]["PriceHistoryResponse"][];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    registerPurchase: {
+    registerIngredientPrice: {
         parameters: {
             query?: never;
             header?: never;
@@ -2226,12 +2568,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["IngredientResponse"];
+                    "application/json": components["schemas"]["IngredientResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    archive_2: {
+    archiveIngredient: {
         parameters: {
             query?: never;
             header?: never;
@@ -2248,12 +2599,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["IngredientResponse"];
+                    "application/json": components["schemas"]["IngredientResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    list_4: {
+    listCustomers: {
         parameters: {
             query?: never;
             header?: never;
@@ -2268,12 +2628,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CustomerResponse"][];
+                    "application/json": components["schemas"]["CustomerResponse"][];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    create_4: {
+    createCustomer: {
         parameters: {
             query?: never;
             header?: never;
@@ -2286,18 +2655,27 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CustomerResponse"];
+                    "application/json": components["schemas"]["CustomerResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    restore_3: {
+    restoreCustomer: {
         parameters: {
             query?: never;
             header?: never;
@@ -2314,12 +2692,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CustomerResponse"];
+                    "application/json": components["schemas"]["CustomerResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    archive_3: {
+    archiveCustomer: {
         parameters: {
             query?: never;
             header?: never;
@@ -2336,12 +2723,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CustomerResponse"];
+                    "application/json": components["schemas"]["CustomerResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    list_5: {
+    listCategories: {
         parameters: {
             query?: {
                 type?: "INGREDIENT" | "RECIPE";
@@ -2358,12 +2754,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CategoryResponse"][];
+                    "application/json": components["schemas"]["CategoryResponse"][];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    create_5: {
+    createCategory: {
         parameters: {
             query?: never;
             header?: never;
@@ -2382,7 +2787,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CategoryResponse"];
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
@@ -2400,12 +2814,21 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
             };
         };
     };
@@ -2418,12 +2841,21 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
             };
         };
     };
@@ -2440,16 +2872,25 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
         };
     };
-    get_5: {
+    getFinancialReport: {
         parameters: {
             query?: {
                 from?: string;
@@ -2467,12 +2908,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ReportResponse"];
+                    "application/json": components["schemas"]["ReportResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    get_6: {
+    getProductionPlan: {
         parameters: {
             query?: {
                 from?: string;
@@ -2491,12 +2941,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProductionPlanResponse"];
+                    "application/json": components["schemas"]["ProductionPlanResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
     };
-    get_7: {
+    getDashboard: {
         parameters: {
             query?: never;
             header?: never;
@@ -2511,7 +2970,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["DashboardResponse"];
+                    "application/json": components["schemas"]["DashboardResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };
@@ -2531,7 +2999,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["MeResponse"];
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Error response (RFC 9457 Problem Detail) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };

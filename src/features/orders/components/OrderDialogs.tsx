@@ -19,6 +19,10 @@ import {
 const t = messages.orders;
 const methods: OrderPaymentMethod[] = ["PIX", "CASH", "CARD"];
 
+function isValidPaymentAmount(parsed: number | null, max: number): parsed is number {
+  return parsed !== null && parsed > 0 && parsed <= max && Number(parsed.toFixed(2)) === parsed;
+}
+
 function PaymentMethodSelect({ value, onChange, label }: { value: OrderPaymentMethod; onChange: (value: OrderPaymentMethod) => void; label: string }) {
   return (
     <Select aria-label={label} value={value} onChange={(event) => {
@@ -31,35 +35,31 @@ function PaymentMethodSelect({ value, onChange, label }: { value: OrderPaymentMe
 }
 
 export function ConfirmOrderDialog({ order, open, onOpenChange }: { order: Order; open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        {open && <ConfirmOrderForm order={order} onClose={() => onOpenChange(false)} />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ConfirmOrderForm({ order, onClose }: { order: Order; onClose: () => void }) {
   const mutation = useConfirmOrder();
   const [includePayment, setIncludePayment] = useState(false);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<OrderPaymentMethod>("PIX");
-  const [paidOn, setPaidOn] = useState(toIsoDate(new Date()));
+  const [paidOn, setPaidOn] = useState(() => toIsoDate(new Date()));
   const [notes, setNotes] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      setIncludePayment(false);
-      setAmount("");
-      setMethod("PIX");
-      setPaidOn(toIsoDate(new Date()));
-      setNotes("");
-      setValidationError(null);
-      mutation.reset();
-    } else {
-      setPaidOn(toIsoDate(new Date()));
-    }
-    onOpenChange(nextOpen);
-  };
 
   const submit = () => {
     setValidationError(null);
     let initialPayment;
     if (includePayment) {
       const parsed = parseDecimal(amount);
-      if (parsed === null || parsed <= 0 || parsed > (order.balance ?? order.totalAmount ?? 0)) {
+      const maxAmount = order.balance ?? order.totalAmount ?? 0;
+      if (!isValidPaymentAmount(parsed, maxAmount)) {
         setValidationError(t.payment.invalidAmount);
         return;
       }
@@ -73,87 +73,79 @@ export function ConfirmOrderDialog({ order, open, onOpenChange }: { order: Order
 
     mutation.mutate(
       { id: order.id, body: initialPayment ? { initialPayment } : {} },
-      { onSuccess: () => handleOpenChange(false) },
+      { onSuccess: onClose },
     );
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit();
-          }}
-          noValidate
-          className="flex flex-col gap-4"
-        >
-          <div>
-            <DialogTitle>{t.confirm.title}</DialogTitle>
-            <DialogDescription className="mt-1">{t.confirm.description}</DialogDescription>
-          </div>
-          <label className="flex items-center gap-2 text-sm font-medium">
-            <input type="checkbox" checked={includePayment} onChange={(event) => setIncludePayment(event.currentTarget.checked)} className="size-4 accent-primary" />
-            {t.confirm.initialPayment}
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+      noValidate
+      className="flex flex-col gap-4"
+    >
+      <div>
+        <DialogTitle>{t.confirm.title}</DialogTitle>
+        <DialogDescription className="mt-1">{t.confirm.description}</DialogDescription>
+      </div>
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input type="checkbox" checked={includePayment} onChange={(event) => setIncludePayment(event.currentTarget.checked)} className="size-4 accent-primary" />
+        {t.confirm.initialPayment}
+      </label>
+      {includePayment && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1.5 text-sm sm:col-span-2">
+            {t.confirm.amount}
+            <Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
           </label>
-          {includePayment && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-sm sm:col-span-2">
-                {t.confirm.amount}
-                <Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
-              </label>
-              <label className="grid gap-1.5 text-sm">
-                {t.confirm.method}
-                <PaymentMethodSelect label={t.confirm.method} value={method} onChange={setMethod} />
-              </label>
-              <label className="grid gap-1.5 text-sm">
-                {t.confirm.paidOn}
-                <Input type="date" value={paidOn} onChange={(event) => setPaidOn(event.currentTarget.value)} />
-              </label>
-              <label className="grid gap-1.5 text-sm sm:col-span-2">
-                {t.confirm.notes}
-                <Input value={notes} onChange={(event) => setNotes(event.currentTarget.value)} />
-              </label>
-            </div>
-          )}
-          {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
-          {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
-          <DialogFooter>
-            <DialogClose asChild><Button type="button" variant="outline">{t.confirm.cancel}</Button></DialogClose>
-            <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? t.confirm.confirming : t.confirm.confirm}</Button>
-          </DialogFooter>
-        </form>
+          <label className="grid gap-1.5 text-sm">
+            {t.confirm.method}
+            <PaymentMethodSelect label={t.confirm.method} value={method} onChange={setMethod} />
+          </label>
+          <label className="grid gap-1.5 text-sm">
+            {t.confirm.paidOn}
+            <Input type="date" value={paidOn} onChange={(event) => setPaidOn(event.currentTarget.value)} />
+          </label>
+          <label className="grid gap-1.5 text-sm sm:col-span-2">
+            {t.confirm.notes}
+            <Input value={notes} onChange={(event) => setNotes(event.currentTarget.value)} />
+          </label>
+        </div>
+      )}
+      {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
+      {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
+      <DialogFooter>
+        <DialogClose asChild><Button type="button" variant="outline">{t.confirm.cancel}</Button></DialogClose>
+        <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? t.confirm.confirming : t.confirm.confirm}</Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+export function RecordPaymentDialog({ order, open, onOpenChange }: { order: Order; open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        {open && <RecordPaymentForm order={order} onClose={() => onOpenChange(false)} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-export function RecordPaymentDialog({ order, open, onOpenChange }: { order: Order; open: boolean; onOpenChange: (open: boolean) => void }) {
+function RecordPaymentForm({ order, onClose }: { order: Order; onClose: () => void }) {
   const mutation = useRegisterOrderPayment();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<OrderPaymentMethod>("PIX");
-  const [paidOn, setPaidOn] = useState(toIsoDate(new Date()));
+  const [paidOn, setPaidOn] = useState(() => toIsoDate(new Date()));
   const [notes, setNotes] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
   const balance = order.balance ?? 0;
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      setAmount("");
-      setMethod("PIX");
-      setPaidOn(toIsoDate(new Date()));
-      setNotes("");
-      setValidationError(null);
-      mutation.reset();
-    } else {
-      setPaidOn(toIsoDate(new Date()));
-    }
-    onOpenChange(nextOpen);
-  };
-
   const submit = () => {
     const parsed = parseDecimal(amount);
-    if (parsed === null || parsed <= 0 || parsed > balance) {
+    if (!isValidPaymentAmount(parsed, balance)) {
       setValidationError(t.payment.invalidAmount);
       return;
     }
@@ -163,68 +155,64 @@ export function RecordPaymentDialog({ order, open, onOpenChange }: { order: Orde
         id: order.id,
         body: { amount: parsed, method, ...(paidOn ? { paidOn } : {}), ...(notes.trim() ? { notes: notes.trim() } : {}) },
       },
-      { onSuccess: () => handleOpenChange(false) },
+      { onSuccess: onClose },
     );
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit();
-          }}
-          noValidate
-          className="flex flex-col gap-4"
-        >
-          <div>
-            <DialogTitle>{t.payment.title}</DialogTitle>
-            <DialogDescription className="mt-1">{t.payment.description}</DialogDescription>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#faf9f6] p-3 text-sm text-muted-foreground">
-            <span>{t.payment.remaining(formatMoney(balance))}</span>
-            {balance > 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setAmount(toInputText(balance, 2));
-                  setValidationError(null);
-                }}
-              >
-                {t.payment.fillBalance(formatMoney(balance))}
-              </Button>
-            )}
-          </div>
-          <label className="grid gap-1.5 text-sm">
-            {t.payment.amount}
-            <Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
-          </label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1.5 text-sm">
-              {t.payment.method}
-              <PaymentMethodSelect label={t.payment.method} value={method} onChange={setMethod} />
-            </label>
-            <label className="grid gap-1.5 text-sm">
-              {t.payment.paidOn}
-              <Input type="date" value={paidOn} onChange={(event) => setPaidOn(event.currentTarget.value)} />
-            </label>
-          </div>
-          <label className="grid gap-1.5 text-sm">
-            {t.payment.notes}
-            <Input value={notes} onChange={(event) => setNotes(event.currentTarget.value)} />
-          </label>
-          {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
-          {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
-          <DialogFooter>
-            <DialogClose asChild><Button type="button" variant="outline">{t.payment.cancel}</Button></DialogClose>
-            <Button type="submit" disabled={mutation.isPending || balance <= 0}>{mutation.isPending ? t.payment.submitting : t.payment.submit}</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+      noValidate
+      className="flex flex-col gap-4"
+    >
+      <div>
+        <DialogTitle>{t.payment.title}</DialogTitle>
+        <DialogDescription className="mt-1">{t.payment.description}</DialogDescription>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#faf9f6] p-3 text-sm text-muted-foreground">
+        <span>{t.payment.remaining(formatMoney(balance))}</span>
+        {balance > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setAmount(toInputText(balance, 2));
+              setValidationError(null);
+            }}
+          >
+            {t.payment.fillBalance(formatMoney(balance))}
+          </Button>
+        )}
+      </div>
+      <label className="grid gap-1.5 text-sm">
+        {t.payment.amount}
+        <Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.currentTarget.value)} />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1.5 text-sm">
+          {t.payment.method}
+          <PaymentMethodSelect label={t.payment.method} value={method} onChange={setMethod} />
+        </label>
+        <label className="grid gap-1.5 text-sm">
+          {t.payment.paidOn}
+          <Input type="date" value={paidOn} onChange={(event) => setPaidOn(event.currentTarget.value)} />
+        </label>
+      </div>
+      <label className="grid gap-1.5 text-sm">
+        {t.payment.notes}
+        <Input value={notes} onChange={(event) => setNotes(event.currentTarget.value)} />
+      </label>
+      {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
+      {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
+      <DialogFooter>
+        <DialogClose asChild><Button type="button" variant="outline">{t.payment.cancel}</Button></DialogClose>
+        <Button type="submit" disabled={mutation.isPending || balance <= 0}>{mutation.isPending ? t.payment.submitting : t.payment.submit}</Button>
+      </DialogFooter>
+    </form>
   );
 }
 
@@ -317,7 +305,7 @@ export function VoidPaymentDialog({ order, paymentId, open, onOpenChange }: { or
         <DialogFooter>
           <DialogClose asChild><Button variant="outline">{t.payment.cancel}</Button></DialogClose>
           <Button variant="outline" className="text-destructive" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: order.id, paymentId }, { onSuccess: () => handleOpenChange(false) })}>
-            {mutation.isPending ? t.confirm.confirming : t.detail.confirmVoid}
+            {mutation.isPending ? t.detail.voiding : t.detail.confirmVoid}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -334,25 +322,21 @@ export function EditConfirmedDetailsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        {open && <EditConfirmedDetailsForm order={order} onClose={() => onOpenChange(false)} />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function EditConfirmedDetailsForm({ order, onClose }: { order: Order; onClose: () => void }) {
   const mutation = useUpdateConfirmedOrderDetails();
   const [deliveryDate, setDeliveryDate] = useState(order.deliveryDate ?? "");
   const [deliveryAddress, setDeliveryAddress] = useState(order.deliveryAddress ?? "");
   const [notes, setNotes] = useState(order.notes ?? "");
   const [validationError, setValidationError] = useState<string | null>(null);
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (nextOpen) {
-      setDeliveryDate(order.deliveryDate ?? "");
-      setDeliveryAddress(order.deliveryAddress ?? "");
-      setNotes(order.notes ?? "");
-      setValidationError(null);
-      mutation.reset();
-    } else {
-      setValidationError(null);
-      mutation.reset();
-    }
-    onOpenChange(nextOpen);
-  };
 
   const submit = () => {
     if (!deliveryDate) {
@@ -361,6 +345,14 @@ export function EditConfirmedDetailsDialog({
     }
     if (order.fulfillmentType === "DELIVERY" && !deliveryAddress.trim()) {
       setValidationError(t.form.required);
+      return;
+    }
+    if (order.fulfillmentType === "DELIVERY" && deliveryAddress.trim().length > 255) {
+      setValidationError(t.form.maxCharacters(255));
+      return;
+    }
+    if (notes.trim().length > 1000) {
+      setValidationError(t.form.maxCharacters(1000));
       return;
     }
     setValidationError(null);
@@ -373,70 +365,68 @@ export function EditConfirmedDetailsDialog({
           ...(notes.trim() ? { notes: notes.trim() } : {}),
         },
       },
-      { onSuccess: () => handleOpenChange(false) },
+      { onSuccess: onClose },
     );
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit();
-          }}
-          noValidate
-          className="flex flex-col gap-4"
-        >
-          <div>
-            <DialogTitle>{t.editDetails.title}</DialogTitle>
-            <DialogDescription className="mt-1">{t.editDetails.description}</DialogDescription>
-          </div>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+      noValidate
+      className="flex flex-col gap-4"
+    >
+      <div>
+        <DialogTitle>{t.editDetails.title}</DialogTitle>
+        <DialogDescription className="mt-1">{t.editDetails.description}</DialogDescription>
+      </div>
 
-          <label className="grid gap-1.5 text-sm">
-            {t.editDetails.deliveryDate}
-            <Input
-              type="date"
-              value={deliveryDate}
-              onChange={(event) => setDeliveryDate(event.currentTarget.value)}
-            />
-          </label>
+      <label className="grid gap-1.5 text-sm">
+        {t.editDetails.deliveryDate}
+        <Input
+          type="date"
+          value={deliveryDate}
+          onChange={(event) => setDeliveryDate(event.currentTarget.value)}
+        />
+      </label>
 
-          {order.fulfillmentType === "DELIVERY" && (
-            <label className="grid gap-1.5 text-sm">
-              {t.editDetails.deliveryAddress}
-              <Input
-                value={deliveryAddress}
-                onChange={(event) => setDeliveryAddress(event.currentTarget.value)}
-                placeholder={t.form.addressPlaceholder}
-              />
-            </label>
-          )}
+      {order.fulfillmentType === "DELIVERY" && (
+        <label className="grid gap-1.5 text-sm">
+          {t.editDetails.deliveryAddress}
+          <Input
+            value={deliveryAddress}
+            onChange={(event) => setDeliveryAddress(event.currentTarget.value)}
+            placeholder={t.form.addressPlaceholder}
+            maxLength={255}
+          />
+        </label>
+      )}
 
-          <label className="grid gap-1.5 text-sm">
-            {t.editDetails.notes}
-            <textarea
-              value={notes}
-              onChange={(event) => setNotes(event.currentTarget.value)}
-              placeholder={t.form.notesPlaceholder}
-              rows={3}
-              className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
-          </label>
+      <label className="grid gap-1.5 text-sm">
+        {t.editDetails.notes}
+        <textarea
+          value={notes}
+          onChange={(event) => setNotes(event.currentTarget.value)}
+          placeholder={t.form.notesPlaceholder}
+          rows={3}
+          maxLength={1000}
+          className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      </label>
 
-          {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
-          {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
+      {validationError && <p role="alert" className="text-sm text-destructive">{validationError}</p>}
+      {mutation.isError && <p role="alert" className="text-sm text-destructive">{messageForError(mutation.error)}</p>}
 
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="outline">{t.editDetails.cancel}</Button>
-            </DialogClose>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? t.editDetails.saving : t.editDetails.save}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <DialogFooter>
+        <DialogClose asChild>
+          <Button type="button" variant="outline">{t.editDetails.cancel}</Button>
+        </DialogClose>
+        <Button type="submit" disabled={mutation.isPending}>
+          {mutation.isPending ? t.editDetails.saving : t.editDetails.save}
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }

@@ -52,18 +52,23 @@ export function formatYearMonth(ym: string): string {
   return `${label}/${(year ?? "").slice(-2)}`;
 }
 
-function csvCell(value: string | number): string {
+type CsvValue = string | number | { numeric: string };
+
+function csvCell(value: CsvValue): string {
+  if (typeof value === "object") {
+    return `"${value.numeric.replace(/"/g, '""')}"`;
+  }
   const raw = String(value);
-  // Neutralize spreadsheet formula prefixes (=, +, -, @) on non-numeric strings
-  const safe = typeof value === "string" && /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
+  // Neutralize spreadsheet formula prefixes (=, +, -, @) even when preceded by whitespace/control chars
+  const safe = typeof value === "string" && /^[\t\r\n ]*[=+\-@]/.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-function csvNumber(value: number): string {
-  return value.toFixed(2).replace(".", ",");
+function csvNumber(value: number): CsvValue {
+  return { numeric: value.toFixed(2).replace(".", ",") };
 }
 
-function row(cells: Array<string | number>): string {
+function row(cells: CsvValue[]): string {
   return cells.map(csvCell).join(";");
 }
 
@@ -97,6 +102,20 @@ export function buildReportCsv(report: FinancialReport): string {
         csvNumber(point.estimatedCost),
         csvNumber(point.grossProfit),
         csvNumber(point.cashReceived),
+      ]),
+    );
+  }
+  lines.push("");
+
+  lines.push(row(["CANAIS DE VENDA", "Pedidos", "Faturamento (R$)", "Lucro bruto (R$)", "Participação (%)"]));
+  for (const ch of report.channels) {
+    lines.push(
+      row([
+        messages.orders.detail.customerType[ch.channel],
+        ch.ordersCount,
+        csvNumber(ch.revenue),
+        csvNumber(ch.grossProfit),
+        csvNumber(ch.revenueSharePercent),
       ]),
     );
   }
